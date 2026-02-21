@@ -7,8 +7,10 @@ import org.springframework.stereotype.Component;
 @Component
 public class UnknownCommandHandler {
 
+    private static final String message = "Неизвестная команда. Воспользуйтесь /help, чтобы посмотреть список доступных команд.";
+
     public SendMessage handle(Update update) {
         long chatId = update.message().chat().id();
-        return new SendMessage(chatId, "Неизвестная команда. Воспользуйтесь /help, чтобы посмотреть список доступных команд.");
+        return new SendMessage(chatId, message);
     }
 }
