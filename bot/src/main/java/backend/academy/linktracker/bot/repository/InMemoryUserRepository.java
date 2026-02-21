@@ -1,8 +1,9 @@
 package backend.academy.linktracker.bot.repository;
 
-import org.springframework.stereotype.Repository;
-import java.util.Set;
 import static java.util.concurrent.ConcurrentHashMap.newKeySet;
+
+import java.util.Set;
+import org.springframework.stereotype.Repository;
 
 @Repository
 public class InMemoryUserRepository implements UserRepository {
