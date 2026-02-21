@@ -17,7 +17,6 @@ public class TelegramConfiguration {
         if (properties.isDebug()) {
             builder.debug();
         }
-
         return builder.build();
     }
 }

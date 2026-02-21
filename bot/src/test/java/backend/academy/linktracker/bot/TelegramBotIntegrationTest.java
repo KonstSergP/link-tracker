@@ -80,30 +80,30 @@ class TelegramBotIntegrationTest implements WithAssertions {
                         .withStatus(200)
                         .withHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                         .withBody("""
+                            {
+                              "ok": true,
+                              "result": [
                                 {
-                                  "ok": true,
-                                  "result": [
-                                    {
-                                      "update_id": 123456,
-                                      "message": {
-                                        "message_id": 1,
-                                        "from": {
-                                          "id": 987654321,
-                                          "is_bot": false,
-                                          "first_name": "Test",
-                                          "username": "testuser"
-                                        },
-                                        "chat": {
-                                          "id": 987654321,
-                                          "type": "private"
-                                        },
-                                        "date": 1234567890,
-                                        "text": "Hello Bot"
-                                      }
-                                    }
-                                  ]
+                                  "update_id": 123456,
+                                  "message": {
+                                    "message_id": 1,
+                                    "from": {
+                                      "id": 987654321,
+                                      "is_bot": false,
+                                      "first_name": "Test",
+                                      "username": "testuser"
+                                    },
+                                    "chat": {
+                                      "id": 987654321,
+                                      "type": "private"
+                                    },
+                                    "date": 1234567890,
+                                    "text": "Hello Bot"
+                                  }
                                 }
-                                """))
+                              ]
+                            }
+                            """))
                 .willSetStateTo("Updates Received"));
 
         stubFor(post(urlMatching("/bot[^/]+/getUpdates"))
@@ -113,11 +113,11 @@ class TelegramBotIntegrationTest implements WithAssertions {
                         .withStatus(200)
                         .withHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                         .withBody("""
-                                {
-                                  "ok": true,
-                                  "result": []
-                                }
-                                """)));
+                            {
+                              "ok": true,
+                              "result": []
+                            }
+                            """)));
 
         List<Update> receivedUpdates = new CopyOnWriteArrayList<>();
         CountDownLatch latch = new CountDownLatch(1);
