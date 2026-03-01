@@ -4,6 +4,7 @@ import static java.util.stream.Collectors.toMap;
 
 import backend.academy.linktracker.bot.command.CommandHandler;
 import backend.academy.linktracker.bot.command.UnknownCommandHandler;
+import backend.academy.linktracker.bot.dto.BotResponse;
 import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.UpdatesListener;
 import com.pengrad.telegrambot.model.Update;
@@ -32,15 +33,18 @@ public class BotUpdatesListener implements UpdatesListener {
             if (update.message() != null && update.message().text() != null) {
                 String text = update.message().text();
 
-                SendMessage request;
+                BotResponse response;
                 var handler = commands.get(text);
 
                 if (handler != null) {
-                    request = handler.handle(update);
+                    response = handler.handle(update);
                 } else {
-                    request = unknownCommandHandler.handle(update);
+                    response = unknownCommandHandler.handle(update);
                 }
-                bot.execute(request);
+
+                SendMessage sendMessage =
+                        new SendMessage(update.message().chat().id().longValue(), response.text());
+                bot.execute(sendMessage);
             }
         }
         return CONFIRMED_UPDATES_ALL;

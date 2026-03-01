@@ -2,8 +2,8 @@ package backend.academy.linktracker.bot.command;
 
 import static java.util.stream.Collectors.joining;
 
+import backend.academy.linktracker.bot.dto.BotResponse;
 import com.pengrad.telegrambot.model.Update;
-import com.pengrad.telegrambot.request.SendMessage;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Component;
@@ -29,14 +29,12 @@ public class HelpCommandHandler implements CommandHandler {
     }
 
     @Override
-    public SendMessage handle(Update update) {
-        long chatId = update.message().chat().id();
-
+    public BotResponse handle(Update update) {
         String commandsList = handlers.stream()
                 .map(h -> "/" + h.command() + " - " + h.description())
                 .collect(joining("\n"));
 
         String responseText = "Доступные команды:\n" + commandsList;
-        return new SendMessage(chatId, responseText);
+        return new BotResponse(responseText);
     }
 }

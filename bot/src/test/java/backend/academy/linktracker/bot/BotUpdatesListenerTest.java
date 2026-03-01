@@ -11,6 +11,7 @@ import static org.mockito.Mockito.when;
 
 import backend.academy.linktracker.bot.command.CommandHandler;
 import backend.academy.linktracker.bot.command.UnknownCommandHandler;
+import backend.academy.linktracker.bot.dto.BotResponse;
 import backend.academy.linktracker.bot.listener.BotUpdatesListener;
 import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.model.Update;
@@ -34,7 +35,7 @@ public class BotUpdatesListenerTest {
         commandHandlerMock = mock(CommandHandler.class);
         unknownCommandHandlerMock = mock(UnknownCommandHandler.class);
 
-        when(commandHandlerMock.command()).thenReturn("/test");
+        when(commandHandlerMock.command()).thenReturn("test");
 
         botUpdatesListener =
                 new BotUpdatesListener(telegramBotMock, List.of(commandHandlerMock), unknownCommandHandlerMock);
@@ -44,7 +45,7 @@ public class BotUpdatesListenerTest {
     @DisplayName("POS: Если команда известна, вызывается соответствующий CommandHandler")
     void shouldProcessKnownCommand() {
         Update update = createUpdateExample("/test");
-        SendMessage expectedResponse = new SendMessage(12345L, "Test Handled");
+        BotResponse expectedResponse = new BotResponse("Test Handled");
         when(commandHandlerMock.handle(any(Update.class))).thenReturn(expectedResponse);
 
         int result = botUpdatesListener.process(List.of(update));
@@ -52,14 +53,14 @@ public class BotUpdatesListenerTest {
         assertEquals(CONFIRMED_UPDATES_ALL, result);
         verify(commandHandlerMock, times(1)).handle(any(Update.class));
         verify(unknownCommandHandlerMock, never()).handle(any());
-        verify(telegramBotMock, times(1)).execute(expectedResponse);
+        verify(telegramBotMock, times(1)).execute(any(SendMessage.class));
     }
 
     @Test
     @DisplayName("NEG: Если команда неизвестна, вызывается UnknownCommandHandler")
     void shouldProcessUnknownCommand() {
         Update update = createUpdateExample("/abracadabra");
-        SendMessage expectedResponse = new SendMessage(12345L, "Unknown Command");
+        BotResponse expectedResponse = new BotResponse("Unknown Command");
         when(unknownCommandHandlerMock.handle(any(Update.class))).thenReturn(expectedResponse);
 
         int result = botUpdatesListener.process(List.of(update));
@@ -67,7 +68,7 @@ public class BotUpdatesListenerTest {
         assertEquals(CONFIRMED_UPDATES_ALL, result);
         verify(commandHandlerMock, never()).handle(any());
         verify(unknownCommandHandlerMock, times(1)).handle(any(Update.class));
-        verify(telegramBotMock, times(1)).execute(expectedResponse);
+        verify(telegramBotMock, times(1)).execute(any(SendMessage.class));
     }
 
     @Test
@@ -99,8 +100,8 @@ public class BotUpdatesListenerTest {
         Update unknownUpdate = createUpdateExample("/blabla");
         Update emptyUpdate = BotUtils.parseUpdate("{\"message\": {\"chat\": {\"id\": 12345}}}");
 
-        SendMessage knownResponse = new SendMessage(12345L, "Known");
-        SendMessage unknownResponse = new SendMessage(12345L, "Unknown");
+        BotResponse knownResponse = new BotResponse("Known");
+        BotResponse unknownResponse = new BotResponse("Unknown");
         when(commandHandlerMock.handle(knownUpdate)).thenReturn(knownResponse);
         when(unknownCommandHandlerMock.handle(unknownUpdate)).thenReturn(unknownResponse);
 
@@ -109,8 +110,7 @@ public class BotUpdatesListenerTest {
         assertEquals(CONFIRMED_UPDATES_ALL, result);
         verify(commandHandlerMock, times(1)).handle(any());
         verify(unknownCommandHandlerMock, times(1)).handle(any());
-        verify(telegramBotMock, times(1)).execute(knownResponse);
-        verify(telegramBotMock, times(1)).execute(unknownResponse);
+        verify(telegramBotMock, times(2)).execute(any(SendMessage.class));
     }
 
     private Update createUpdateExample(String text) {

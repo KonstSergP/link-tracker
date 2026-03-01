@@ -1,6 +1,5 @@
 package backend.academy.linktracker.bot;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -10,9 +9,9 @@ import static org.mockito.Mockito.when;
 import backend.academy.linktracker.bot.command.HelpCommandHandler;
 import backend.academy.linktracker.bot.command.StartCommandHandler;
 import backend.academy.linktracker.bot.command.UnknownCommandHandler;
+import backend.academy.linktracker.bot.dto.BotResponse;
 import backend.academy.linktracker.bot.repository.UserRepository;
 import com.pengrad.telegrambot.model.Update;
-import com.pengrad.telegrambot.request.SendMessage;
 import com.pengrad.telegrambot.utility.BotUtils;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -40,10 +39,9 @@ class BotBaseCommandsTest {
         Update update = createUpdateExample("/start");
         when(userRepositoryMock.isUserRegistered(12345L)).thenReturn(false);
 
-        SendMessage response = startCommandHandler.handle(update);
+        BotResponse response = startCommandHandler.handle(update);
 
-        assertEquals(12345L, response.getChatId());
-        assertTrue(response.getText().contains("Добро пожаловать"));
+        assertTrue(response.text().contains("Добро пожаловать"));
         verify(userRepositoryMock, times(1)).registerUser(12345L);
     }
 
@@ -52,10 +50,9 @@ class BotBaseCommandsTest {
     void shouldHandleHelpCommand() {
         Update update = createUpdateExample("/help");
 
-        SendMessage response = helpCommandHandler.handle(update);
+        BotResponse response = helpCommandHandler.handle(update);
 
-        String responseText = response.getText();
-        assertEquals(12345L, response.getChatId());
+        String responseText = response.text();
         assertTrue(responseText.contains("Доступные команды:"));
         assertTrue(responseText.contains("/start"));
         assertTrue(responseText.contains("/help"));
@@ -66,10 +63,9 @@ class BotBaseCommandsTest {
     void shouldHandleUnknownCommand() {
         Update update = createUpdateExample("/abracadabra");
 
-        SendMessage response = unknownCommandHandler.handle(update);
+        BotResponse response = unknownCommandHandler.handle(update);
 
-        String responseText = response.getText();
-        assertEquals(12345L, response.getChatId());
+        String responseText = response.text();
         assertTrue(responseText.contains("Неизвестная команда"));
         assertTrue(responseText.contains("/help"));
     }

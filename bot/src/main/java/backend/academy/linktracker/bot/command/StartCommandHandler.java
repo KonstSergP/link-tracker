@@ -1,8 +1,8 @@
 package backend.academy.linktracker.bot.command;
 
+import backend.academy.linktracker.bot.dto.BotResponse;
 import backend.academy.linktracker.bot.repository.UserRepository;
 import com.pengrad.telegrambot.model.Update;
-import com.pengrad.telegrambot.request.SendMessage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -28,14 +28,14 @@ public class StartCommandHandler implements CommandHandler {
     }
 
     @Override
-    public SendMessage handle(Update update) {
+    public BotResponse handle(Update update) {
         long chatId = update.message().chat().id();
 
         if (!userRepository.isUserRegistered(chatId)) {
             userRepository.registerUser(chatId);
-            return new SendMessage(chatId, firstMessage);
+            return new BotResponse(firstMessage);
         } else {
-            return new SendMessage(chatId, nextMessage);
+            return new BotResponse(nextMessage);
         }
     }
 }

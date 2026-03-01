@@ -1,12 +1,12 @@
 package backend.academy.linktracker.bot.command;
 
+import backend.academy.linktracker.bot.dto.BotResponse;
 import com.pengrad.telegrambot.model.Update;
-import com.pengrad.telegrambot.request.SendMessage;
 
 public interface CommandHandler {
     String command();
 
     String description();
 
-    SendMessage handle(Update update);
+    BotResponse handle(Update update);
 }
