@@ -3,9 +3,11 @@ package backend.academy.linktracker.bot.command;
 import backend.academy.linktracker.bot.repository.UserRepository;
 import com.pengrad.telegrambot.model.Update;
 import com.pengrad.telegrambot.request.SendMessage;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 @Component
+@RequiredArgsConstructor
 public class StartCommandHandler implements CommandHandler {
 
     private static final String firstMessage =
@@ -14,10 +16,6 @@ public class StartCommandHandler implements CommandHandler {
             "С возвращением! Вы уже зарегистрированы. Используйте /help для просмотра команд.";
 
     private final UserRepository userRepository;
-
-    public StartCommandHandler(UserRepository userRepository) {
-        this.userRepository = userRepository;
-    }
 
     @Override
     public String command() {
