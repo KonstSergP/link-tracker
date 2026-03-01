@@ -19,7 +19,7 @@ public class StartCommandHandler implements CommandHandler {
 
     @Override
     public String command() {
-        return "/start";
+        return "start";
     }
 
     @Override

@@ -22,7 +22,7 @@ public class BotUpdatesListener implements UpdatesListener {
     public BotUpdatesListener(
             TelegramBot bot, List<CommandHandler> handlers, UnknownCommandHandler unknownCommandHandler) {
         this.bot = bot;
-        this.commands = handlers.stream().collect(toMap(CommandHandler::command, h -> h));
+        this.commands = handlers.stream().collect(toMap(h -> "/" + h.command(), h -> h));
         this.unknownCommandHandler = unknownCommandHandler;
     }
 

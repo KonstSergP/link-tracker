@@ -20,7 +20,7 @@ public class HelpCommandHandler implements CommandHandler {
 
     @Override
     public String command() {
-        return "/help";
+        return "help";
     }
 
     @Override
@@ -33,7 +33,7 @@ public class HelpCommandHandler implements CommandHandler {
         long chatId = update.message().chat().id();
 
         String commandsList = handlers.stream()
-                .map(h -> h.command() + " - " + h.description())
+                .map(h -> "/" + h.command() + " - " + h.description())
                 .collect(joining("\n"));
 
         String responseText = "Доступные команды:\n" + commandsList;
