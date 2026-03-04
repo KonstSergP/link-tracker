@@ -6,9 +6,9 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import backend.academy.linktracker.bot.command.HelpCommandHandler;
-import backend.academy.linktracker.bot.command.StartCommandHandler;
-import backend.academy.linktracker.bot.command.UnknownCommandHandler;
+import backend.academy.linktracker.bot.handler.HelpCommandHandler;
+import backend.academy.linktracker.bot.handler.StartCommandHandler;
+import backend.academy.linktracker.bot.handler.UnknownCommandHandler;
 import backend.academy.linktracker.bot.dto.BotResponse;
 import backend.academy.linktracker.bot.repository.UserRepository;
 import com.pengrad.telegrambot.model.Update;

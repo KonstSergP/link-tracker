@@ -9,8 +9,8 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import backend.academy.linktracker.bot.command.CommandHandler;
-import backend.academy.linktracker.bot.command.UnknownCommandHandler;
+import backend.academy.linktracker.bot.handler.CommandHandler;
+import backend.academy.linktracker.bot.handler.UnknownCommandHandler;
 import backend.academy.linktracker.bot.dto.BotResponse;
 import backend.academy.linktracker.bot.listener.BotUpdatesListener;
 import com.pengrad.telegrambot.TelegramBot;
