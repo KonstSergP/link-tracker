@@ -1,4 +1,4 @@
-package backend.academy.linktracker.dto;
+package backend.academy.linktracker.scrapper.dto;
 
 import java.util.List;
 import org.hibernate.validator.constraints.URL;
