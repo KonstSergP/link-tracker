@@ -1,8 +1,8 @@
-package backend.academy.linktracker.bot.command;
+package backend.academy.linktracker.bot.handler;
 
 import backend.academy.linktracker.bot.client.ScrapperClient;
 import backend.academy.linktracker.bot.dto.BotResponse;
-import backend.academy.linktracker.bot.dto.Link;
+import backend.academy.linktracker.bot.model.Link;
 import backend.academy.linktracker.bot.exception.ChatNotExistException;
 import backend.academy.linktracker.bot.exception.InvalidRequestParametersException;
 import com.pengrad.telegrambot.model.Update;
