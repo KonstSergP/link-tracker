@@ -8,7 +8,11 @@ public interface LinksRepository {
 
     void addLink(Long id, Link link);
 
-    Optional<Link> removeLinkByUrl(Long id, String url);
+    boolean existsByIdAndUrl(Long id, String url);
+
+    Optional<Link> removeByIdAndUrl(Long id, String url);
+
+    void removeById(Long id);
 
     List<Link> getLinksByChatId(Long id);
 }

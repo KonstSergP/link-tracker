@@ -19,7 +19,13 @@ public class InMemoryLinksRepository implements LinksRepository {
     }
 
     @Override
-    public Optional<Link> removeLinkByUrl(Long id, String url) {
+    public boolean existsByIdAndUrl(Long id, String url) {
+        return links.getOrDefault(id, List.of()).stream()
+                .anyMatch(link -> link.url().equals(url));
+    }
+
+    @Override
+    public Optional<Link> removeByIdAndUrl(Long id, String url) {
         List<Link> chatLinks = links.get(id);
         if (chatLinks == null) {
             return Optional.empty();
@@ -29,6 +35,11 @@ public class InMemoryLinksRepository implements LinksRepository {
                 chatLinks.stream().filter(l -> l.url().equals(url)).findFirst();
         found.ifPresent(chatLinks::remove);
         return found;
+    }
+
+    @Override
+    public void removeById(Long id) {
+        links.remove(id);
     }
 
     @Override

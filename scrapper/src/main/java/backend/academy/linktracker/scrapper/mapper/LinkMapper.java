@@ -8,11 +8,11 @@ import org.springframework.stereotype.Component;
 @Component
 public class LinkMapper {
 
-    Link fromAddLinkRequest(AddLinkRequest request) {
+    public Link fromAddLinkRequest(AddLinkRequest request) {
         return new Link(request.link(), request.tags(), request.filters());
     }
 
-    LinkResponse toLinkResponse(long id, Link link) {
+    public LinkResponse toLinkResponse(long id, Link link) {
         return new LinkResponse(id, link.url(), link.tags(), link.filters());
     }
 }

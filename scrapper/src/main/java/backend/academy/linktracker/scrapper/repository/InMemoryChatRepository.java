@@ -19,4 +19,9 @@ public class InMemoryChatRepository implements ChatRepository {
     public void registerChat(Long id) {
         registeredChats.add(id);
     }
+
+    @Override
+    public void removeChat(Long id) {
+        registeredChats.remove(id);
+    }
 }
