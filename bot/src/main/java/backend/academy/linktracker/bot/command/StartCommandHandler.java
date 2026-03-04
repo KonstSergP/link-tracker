@@ -1,7 +1,8 @@
 package backend.academy.linktracker.bot.command;
 
+import backend.academy.linktracker.bot.client.ScrapperClient;
 import backend.academy.linktracker.bot.dto.BotResponse;
-import backend.academy.linktracker.bot.repository.UserRepository;
+import backend.academy.linktracker.bot.exception.ChatAlreadyExistsException;
 import com.pengrad.telegrambot.model.Update;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -15,7 +16,7 @@ public class StartCommandHandler implements CommandHandler {
     private static final String nextMessage =
             "С возвращением! Вы уже зарегистрированы. Используйте /help для просмотра команд.";
 
-    private final UserRepository userRepository;
+    private final ScrapperClient client;
 
     @Override
     public String command() {
@@ -30,12 +31,13 @@ public class StartCommandHandler implements CommandHandler {
     @Override
     public BotResponse handle(Update update) {
         long chatId = update.message().chat().id();
-
-        if (!userRepository.isUserRegistered(chatId)) {
-            userRepository.registerUser(chatId);
+        try {
+            client.registerChat(chatId);
             return new BotResponse(firstMessage);
-        } else {
+        } catch (ChatAlreadyExistsException e) {
             return new BotResponse(nextMessage);
+        } catch (Exception e) {
+            return new BotResponse("Сервис временно недоступен.");
         }
     }
 }
