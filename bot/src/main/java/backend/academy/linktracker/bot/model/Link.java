@@ -1,4 +1,4 @@
-package backend.academy.linktracker.bot.dto;
+package backend.academy.linktracker.bot.model;
 
 import java.util.List;
 
