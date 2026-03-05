@@ -40,19 +40,19 @@ public class LinkUpdateScheduler {
                     if (response.updatedAt().isAfter(link.getLastUpdate())) {
                         link.setLastUpdate(response.updatedAt());
                         String description = "В репозитории " + gh.owner() + "/" + gh.repo() + " произошло обновление!";
-                        botClient.sendUpdate(new LinkUpdate(link.getId(), link.getUrl(), description, link.getIds()));
+                        botClient.sendUpdate(new LinkUpdate(link.getId(), link.getUrl(), description, link.getChatIds()));
                     }
                 }
             }
 
             var st = urlParser.parseStackOverflowUrl(link.getUrl());
             if (st != null) {
-                var response = stackOverflowClient.fetchQuestion(st.questionId()); // !
+                var response = stackOverflowClient.fetchQuestion(st.questionId()); // TODO
                 if (response != null) {
                     if (response.lastActivityDate().isAfter(link.getLastUpdate())) {
                         link.setLastUpdate(response.lastActivityDate());
                         String description = "В вопросе на StackOverflow появилась новая активность!";
-                        botClient.sendUpdate(new LinkUpdate(link.getId(), link.getUrl(), description, link.getIds()));
+                        botClient.sendUpdate(new LinkUpdate(link.getId(), link.getUrl(), description, link.getChatIds()));
                     }
                 }
             }

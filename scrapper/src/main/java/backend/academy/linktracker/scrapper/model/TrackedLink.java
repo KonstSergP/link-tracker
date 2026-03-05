@@ -26,7 +26,7 @@ public class TrackedLink {
         this.lastCheck = now();
     }
 
-    public List<Long> getIds() {
+    public List<Long> getChatIds() {
         return subscriptions.keySet().stream().toList();
     }
 }
