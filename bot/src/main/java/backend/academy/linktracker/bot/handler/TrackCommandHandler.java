@@ -2,6 +2,8 @@ package backend.academy.linktracker.bot.handler;
 
 import static backend.academy.linktracker.bot.model.UserState.WAITING_FOR_TAGS;
 import static backend.academy.linktracker.bot.model.UserState.WAITING_FOR_URL;
+import static org.apache.commons.validator.routines.UrlValidator.ALLOW_ALL_SCHEMES;
+import static org.apache.commons.validator.routines.UrlValidator.ALLOW_LOCAL_URLS;
 
 import backend.academy.linktracker.bot.client.ScrapperClient;
 import backend.academy.linktracker.bot.dto.BotResponse;
@@ -66,7 +68,7 @@ public class TrackCommandHandler implements CommandHandler {
     }
 
     private BotResponse handleUrl(long chatId, Session session, String url) {
-        UrlValidator validator = new UrlValidator();
+        UrlValidator validator = new UrlValidator(ALLOW_LOCAL_URLS);
         if (!validator.isValid(url)) {
             return new BotResponse("Некорректный формат ссылки. Попробуйте еще раз.");
         }

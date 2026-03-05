@@ -1,6 +1,8 @@
 package backend.academy.linktracker.bot.handler;
 
 import static backend.academy.linktracker.bot.model.UserState.WAITING_FOR_UNTRACK_URL;
+import static org.apache.commons.validator.routines.UrlValidator.ALLOW_ALL_SCHEMES;
+import static org.apache.commons.validator.routines.UrlValidator.ALLOW_LOCAL_URLS;
 
 import backend.academy.linktracker.bot.client.ScrapperClient;
 import backend.academy.linktracker.bot.dto.BotResponse;
@@ -10,8 +12,6 @@ import backend.academy.linktracker.bot.exception.LinkNotExistException;
 import backend.academy.linktracker.bot.model.Session;
 import backend.academy.linktracker.bot.repository.SessionRepository;
 import com.pengrad.telegrambot.model.Update;
-import java.net.URI;
-import java.net.URISyntaxException;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.validator.routines.UrlValidator;
 import org.springframework.stereotype.Component;
@@ -44,7 +44,7 @@ public class UntrackCommandHandler implements CommandHandler {
         long chatId = update.message().chat().id();
         String url = update.message().text().trim();
 
-        UrlValidator validator = new UrlValidator();
+        UrlValidator validator = new UrlValidator(ALLOW_LOCAL_URLS);
         if (!validator.isValid(url)) {
             return new BotResponse("Некорректный формат ссылки. Попробуйте еще раз.");
         }

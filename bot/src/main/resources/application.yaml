@@ -12,4 +12,4 @@ app:
     update-listener-sleep: 1s
     debug: false
   scrapper:
-    url: http://localhost:8001
+    url: http://localhost:8081

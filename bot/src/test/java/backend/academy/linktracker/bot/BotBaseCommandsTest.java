@@ -10,7 +10,6 @@ import backend.academy.linktracker.bot.handler.HelpCommandHandler;
 import backend.academy.linktracker.bot.handler.StartCommandHandler;
 import backend.academy.linktracker.bot.handler.UnknownCommandHandler;
 import backend.academy.linktracker.bot.dto.BotResponse;
-import backend.academy.linktracker.bot.repository.UserRepository;
 import com.pengrad.telegrambot.model.Update;
 import com.pengrad.telegrambot.utility.BotUtils;
 import java.util.List;
