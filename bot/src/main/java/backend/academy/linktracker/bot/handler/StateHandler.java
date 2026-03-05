@@ -1,0 +1,69 @@
+package backend.academy.linktracker.bot.handler;
+
+import static backend.academy.linktracker.bot.model.UserState.IDLE;
+import static java.util.stream.Collectors.toMap;
+
+import backend.academy.linktracker.bot.dto.BotResponse;
+import backend.academy.linktracker.bot.model.Session;
+import backend.academy.linktracker.bot.repository.SessionRepository;
+import com.pengrad.telegrambot.model.Update;
+import java.util.List;
+import java.util.Map;
+import org.springframework.stereotype.Component;
+
+@Component
+public class StateHandler {
+
+    private static final String HELP_MESSAGE = "Неизвестная команда. Введите /help для просмотра списка команд.";
+
+    private final SessionRepository sessions;
+    private final TrackCommandHandler trackHandler;
+    private final UntrackCommandHandler untrackHandler;
+    private final UnknownCommandHandler unknownCommandHandler;
+    private final Map<String, CommandHandler> commands;
+
+    public StateHandler(
+            SessionRepository sessions,
+            TrackCommandHandler trackHandler,
+            UntrackCommandHandler untrackHandler,
+            UnknownCommandHandler unknownCommandHandler,
+            List<CommandHandler> commands) {
+        this.sessions = sessions;
+        this.trackHandler = trackHandler;
+        this.untrackHandler = untrackHandler;
+        this.unknownCommandHandler = unknownCommandHandler;
+        this.commands = commands.stream().collect(toMap(h -> "/" + h.command(), h -> h));
+    }
+
+    public BotResponse handle(Update update) {
+        long chatId = update.message().chat().id();
+        String text = update.message().text().trim();
+        Session session = sessions.getSession(chatId);
+
+        if (text.equals("/cancel")) {
+            sessions.clearSession(chatId);
+            return new BotResponse("Процесс отменён.");
+        }
+
+        if (text.startsWith("/")) {
+            if (session != null && session.getState() != IDLE) {
+                sessions.clearSession(chatId);
+            }
+            CommandHandler handler = commands.get(text.split("\\s+")[0]);
+            if (handler != null) {
+                return handler.handle(update);
+            }
+            return unknownCommandHandler.handle(update);
+        }
+
+        if (session == null || session.getState() == IDLE) {
+            return new BotResponse(HELP_MESSAGE);
+        }
+
+        return switch (session.getState()) {
+            case WAITING_FOR_URL, WAITING_FOR_TAGS -> trackHandler.continueDialog(update);
+            case WAITING_FOR_UNTRACK_URL -> untrackHandler.continueDialog(update);
+            default -> new BotResponse(HELP_MESSAGE);
+        };
+    }
+}
