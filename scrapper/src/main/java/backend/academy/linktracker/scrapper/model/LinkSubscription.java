@@ -1,4 +1,4 @@
-package backend.academy.linktracker.scrapper.mapper;
+package backend.academy.linktracker.scrapper.model;
 
 import java.util.List;
 

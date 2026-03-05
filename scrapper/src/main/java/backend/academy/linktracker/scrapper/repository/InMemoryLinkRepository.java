@@ -1,16 +1,15 @@
 package backend.academy.linktracker.scrapper.repository;
 
-import backend.academy.linktracker.scrapper.mapper.LinkSubscription;
-import backend.academy.linktracker.scrapper.mapper.TrackedLink;
+import backend.academy.linktracker.scrapper.model.LinkSubscription;
+import backend.academy.linktracker.scrapper.model.TrackedLink;
 import backend.academy.linktracker.scrapper.model.Link;
 import java.time.OffsetDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 import org.springframework.stereotype.Repository;
 
 import static java.time.OffsetDateTime.now;
@@ -22,10 +21,14 @@ import static java.util.Optional.of;
 public class InMemoryLinkRepository implements LinkRepository {
 
     private final Map<String, TrackedLink> links = new ConcurrentHashMap<>();
+    private final AtomicLong seq = new AtomicLong(1);
 
     @Override
     public void addLink(Long id, Link link) {
-        TrackedLink trackedLink = links.computeIfAbsent(link.url(), TrackedLink::new);
+        var trackedLink = links.computeIfAbsent(link.url(), url -> {
+            long newId = seq.getAndIncrement();
+            return new TrackedLink(newId, url);
+        });
         trackedLink.getSubscriptions().put(id, new LinkSubscription(link.tags(), link.filters()));
     }
 
@@ -75,8 +78,8 @@ public class InMemoryLinkRepository implements LinkRepository {
     public List<TrackedLink> findAllOutdatedLinks(long intervalMillis) {
         OffsetDateTime threshold = now().minus(intervalMillis, MILLIS);
         return links.values().stream()
-                    .filter(link -> link.getLastCheck().isBefore(threshold))
-                    .toList();
+                .filter(link -> link.getLastCheck().isBefore(threshold))
+                .toList();
     }
 
     @Override

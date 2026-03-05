@@ -18,7 +18,7 @@ public class BotClient {
         this.restClient = restClient;
     }
 
-    void sendUpdate(LinkUpdate update) {
+    public void sendUpdate(LinkUpdate update) {
         restClient
                 .post()
                 .uri("/updates")
