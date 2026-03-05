@@ -9,7 +9,9 @@ app:
   stackoverflow:
     key: ${STACKOVERFLOW_KEY}
     access-token: ${STACKOVERFLOW_ACCESS_KEY}
+    url: "https://api.stackexchange.com/2.3"
   github:
     token: ${GITHUB_TOKEN}
+    url: "https://api.github.com"
   bot:
     url: http://localhost:8080
