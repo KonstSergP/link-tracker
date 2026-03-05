@@ -2,8 +2,6 @@ package backend.academy.linktracker.bot.handler;
 
 import static backend.academy.linktracker.bot.model.UserState.WAITING_FOR_TAGS;
 import static backend.academy.linktracker.bot.model.UserState.WAITING_FOR_URL;
-import static org.apache.commons.validator.routines.UrlValidator.ALLOW_ALL_SCHEMES;
-import static org.apache.commons.validator.routines.UrlValidator.ALLOW_LOCAL_URLS;
 
 import backend.academy.linktracker.bot.client.ScrapperClient;
 import backend.academy.linktracker.bot.dto.BotResponse;
@@ -13,11 +11,11 @@ import backend.academy.linktracker.bot.exception.LinkAlreadyExistsException;
 import backend.academy.linktracker.bot.model.Link;
 import backend.academy.linktracker.bot.model.Session;
 import backend.academy.linktracker.bot.repository.SessionRepository;
+import backend.academy.linktracker.bot.validation.LinkValidationService;
 import com.pengrad.telegrambot.model.Update;
 import java.util.Arrays;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.validator.routines.UrlValidator;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -26,6 +24,7 @@ public class TrackCommandHandler implements CommandHandler {
 
     private final SessionRepository sessions;
     private final ScrapperClient client;
+    private final LinkValidationService validator;
 
     @Override
     public String command() {
@@ -68,9 +67,8 @@ public class TrackCommandHandler implements CommandHandler {
     }
 
     private BotResponse handleUrl(long chatId, Session session, String url) {
-        UrlValidator validator = new UrlValidator(ALLOW_LOCAL_URLS);
         if (!validator.isValid(url)) {
-            return new BotResponse("Некорректный формат ссылки. Попробуйте еще раз.");
+            return new BotResponse("Некорректная ссылка или неподдерживаемый сервис. Попробуйте еще раз.");
         }
         session.setState(WAITING_FOR_TAGS);
         session.setUrl(url);

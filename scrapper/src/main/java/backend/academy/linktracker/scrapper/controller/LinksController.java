@@ -10,7 +10,7 @@ import backend.academy.linktracker.scrapper.exception.LinkAlreadyExistsException
 import backend.academy.linktracker.scrapper.exception.LinkNotExistException;
 import backend.academy.linktracker.scrapper.mapper.LinkMapper;
 import backend.academy.linktracker.scrapper.repository.ChatRepository;
-import backend.academy.linktracker.scrapper.repository.LinksRepository;
+import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Optional;
@@ -28,7 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class LinksController {
 
-    private final LinksRepository linksRepository;
+    private final LinkRepository linksRepository;
     private final ChatRepository chatRepository;
     private final LinkMapper linkMapper;
 

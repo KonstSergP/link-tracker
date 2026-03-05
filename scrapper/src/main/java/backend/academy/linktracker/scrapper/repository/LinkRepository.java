@@ -4,7 +4,7 @@ import backend.academy.linktracker.scrapper.dto.Link;
 import java.util.List;
 import java.util.Optional;
 
-public interface LinksRepository {
+public interface LinkRepository {
 
     void addLink(Long id, Link link);
 

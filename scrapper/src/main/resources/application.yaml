@@ -15,3 +15,5 @@ app:
     url: "https://api.github.com"
   bot:
     url: http://localhost:8080
+  scheduler:
+    interval: 300000

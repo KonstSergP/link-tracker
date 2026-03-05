@@ -9,7 +9,7 @@ import java.util.Optional;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public class InMemoryLinksRepository implements LinksRepository {
+public class InMemoryLinkRepository implements LinkRepository {
 
     private final Map<Long, List<Link>> links = new HashMap<>();
 
