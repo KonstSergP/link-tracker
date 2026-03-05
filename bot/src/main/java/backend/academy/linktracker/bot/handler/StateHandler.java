@@ -40,11 +40,6 @@ public class StateHandler {
         String text = update.message().text().trim();
         Session session = sessions.getSession(chatId);
 
-        if (text.equals("/cancel")) {
-            sessions.clearSession(chatId);
-            return new BotResponse("Процесс отменён.");
-        }
-
         if (text.startsWith("/")) {
             if (session != null && session.getState() != IDLE) {
                 sessions.clearSession(chatId);

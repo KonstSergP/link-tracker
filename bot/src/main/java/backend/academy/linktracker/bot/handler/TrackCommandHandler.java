@@ -12,11 +12,10 @@ import backend.academy.linktracker.bot.model.Link;
 import backend.academy.linktracker.bot.model.Session;
 import backend.academy.linktracker.bot.repository.SessionRepository;
 import com.pengrad.telegrambot.model.Update;
-import java.net.URI;
-import java.net.URISyntaxException;
 import java.util.Arrays;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.validator.routines.UrlValidator;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -39,6 +38,14 @@ public class TrackCommandHandler implements CommandHandler {
     @Override
     public BotResponse handle(Update update) {
         long chatId = update.message().chat().id();
+        try {
+            client.getLinks(chatId);
+        } catch (ChatNotExistException e) {
+            return new BotResponse("Чат не зарегистрирован. Используйте /start");
+        } catch (Exception e) {
+            return new BotResponse("Сервис временно недоступен.");
+        }
+
         sessions.setSession(chatId, new Session(WAITING_FOR_URL, null));
         return new BotResponse("Отправьте ссылку для отслеживания.");
     }
@@ -59,20 +66,24 @@ public class TrackCommandHandler implements CommandHandler {
     }
 
     private BotResponse handleUrl(long chatId, Session session, String url) {
-        try {
-            new URI(url);
-            session.setState(WAITING_FOR_TAGS);
-            session.setUrl(url);
-            sessions.setSession(chatId, session);
-            return new BotResponse("Ссылка принята. Теперь введите теги через запятую (необязательно).");
-        } catch (URISyntaxException e) {
+        UrlValidator validator = new UrlValidator();
+        if (!validator.isValid(url)) {
             return new BotResponse("Некорректный формат ссылки. Попробуйте еще раз.");
         }
+        session.setState(WAITING_FOR_TAGS);
+        session.setUrl(url);
+        sessions.setSession(chatId, session);
+        return new BotResponse("Ссылка принята. Теперь введите теги через запятую (необязательно).");
     }
 
     private BotResponse handleTags(long chatId, Session session, String tagsText) {
         String url = session.getUrl();
-        List<String> tags = tagsText.isBlank() ? List.of() : Arrays.asList(tagsText.split(","));
+        List<String> tags = tagsText.isBlank()
+                ? List.of()
+                : Arrays.stream(tagsText.split(","))
+                        .map(String::trim)
+                        .filter(tag -> !tag.isEmpty())
+                        .toList();
 
         Link link = new Link(url, tags, List.of());
 

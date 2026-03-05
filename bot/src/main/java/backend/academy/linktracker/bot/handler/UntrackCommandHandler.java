@@ -13,6 +13,7 @@ import com.pengrad.telegrambot.model.Update;
 import java.net.URI;
 import java.net.URISyntaxException;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.validator.routines.UrlValidator;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -43,9 +44,8 @@ public class UntrackCommandHandler implements CommandHandler {
         long chatId = update.message().chat().id();
         String url = update.message().text().trim();
 
-        try {
-            new URI(url);
-        } catch (URISyntaxException e) {
+        UrlValidator validator = new UrlValidator();
+        if (!validator.isValid(url)) {
             return new BotResponse("Некорректный формат ссылки. Попробуйте еще раз.");
         }
 

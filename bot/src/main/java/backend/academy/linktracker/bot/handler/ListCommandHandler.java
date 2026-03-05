@@ -35,9 +35,10 @@ public class ListCommandHandler implements CommandHandler {
         String tag = parts.length > 1 ? parts[1] : null;
 
         try {
-            List<Link> links = client.getLinks(chatId).stream()
-                    .filter(l -> l.tags().contains(tag))
-                    .toList();
+            var links = client.getLinks(chatId);
+            if (tag != null) {
+                links = links.stream().filter(l -> l.tags().contains(tag)).toList();
+            }
             return new BotResponse(formatLinks(links));
         } catch (ChatNotExistException e) {
             return new BotResponse("Чат не зарегистрирован. Используйте /start");
