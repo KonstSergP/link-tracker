@@ -49,7 +49,7 @@ public class StateHandler {
             if (session != null && session.getState() != IDLE) {
                 sessions.clearSession(chatId);
             }
-            CommandHandler handler = commands.get(text.split("\\s+")[0]);
+            var handler = commands.get(extractCommand(text));
             if (handler != null) {
                 return handler.handle(update);
             }
@@ -65,5 +65,9 @@ public class StateHandler {
             case WAITING_FOR_UNTRACK_URL -> untrackHandler.continueDialog(update);
             default -> new BotResponse(HELP_MESSAGE);
         };
+    }
+
+    private String extractCommand(String text) {
+        return text.split("\\s+")[0];
     }
 }
