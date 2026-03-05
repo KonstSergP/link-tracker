@@ -9,11 +9,11 @@ import org.springframework.stereotype.Component;
 @Component
 public class LinkMapper {
 
-    public Link fromAddLinkRequest(AddLinkRequest request) {
-        return new Link(request.link(), request.tags(), request.filters());
+    public AddLinkRequest toAddLinkRequest(Link link) {
+        return new AddLinkRequest(link.url(), link.tags(), link.filters());
     }
 
-    public LinkResponse toLinkResponse(long id, Link link) {
-        return new LinkResponse(id, link.url(), link.tags(), link.filters());
+    public Link fromLinkResponse(LinkResponse response) {
+        return new Link(response.url(), response.tags(), response.filters());
     }
 }

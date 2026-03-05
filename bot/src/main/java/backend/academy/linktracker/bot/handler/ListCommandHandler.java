@@ -2,9 +2,9 @@ package backend.academy.linktracker.bot.handler;
 
 import backend.academy.linktracker.bot.client.ScrapperClient;
 import backend.academy.linktracker.bot.dto.BotResponse;
-import backend.academy.linktracker.bot.model.Link;
 import backend.academy.linktracker.bot.exception.ChatNotExistException;
 import backend.academy.linktracker.bot.exception.InvalidRequestParametersException;
+import backend.academy.linktracker.bot.model.Link;
 import com.pengrad.telegrambot.model.Update;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -35,8 +35,10 @@ public class ListCommandHandler implements CommandHandler {
         String tag = parts.length > 1 ? parts[1] : null;
 
         try {
-            List<Link> response = client.getLinks(chatId, tag);
-            return new BotResponse(formatLinks(response));
+            List<Link> links = client.getLinks(chatId).stream()
+                    .filter(l -> l.tags().contains(tag))
+                    .toList();
+            return new BotResponse(formatLinks(links));
         } catch (ChatNotExistException e) {
             return new BotResponse("Чат не зарегистрирован. Используйте /start");
         } catch (InvalidRequestParametersException e) {
