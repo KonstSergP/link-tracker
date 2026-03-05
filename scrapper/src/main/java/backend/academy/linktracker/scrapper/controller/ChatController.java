@@ -3,7 +3,7 @@ package backend.academy.linktracker.scrapper.controller;
 import backend.academy.linktracker.scrapper.exception.ChatAlreadyExistsException;
 import backend.academy.linktracker.scrapper.exception.ChatNotExistException;
 import backend.academy.linktracker.scrapper.repository.ChatRepository;
-import backend.academy.linktracker.scrapper.repository.LinksRepository;
+import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class ChatController {
 
     private final ChatRepository chatRepository;
-    private final LinksRepository linksRepository;
+    private final LinkRepository linksRepository;
 
     @PostMapping("/{id}")
     public void addChat(@PathVariable("id") long id) {
