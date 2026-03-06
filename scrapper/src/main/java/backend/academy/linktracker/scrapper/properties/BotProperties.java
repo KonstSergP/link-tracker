@@ -1,6 +1,7 @@
 package backend.academy.linktracker.scrapper.properties;
 
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -20,4 +21,12 @@ public class BotProperties {
     @NotEmpty
     @URL
     private String url;
+
+    @NotNull
+    private ClientType clientType = ClientType.HTTP;
+
+    public enum ClientType {
+        HTTP,
+        GRPC
+    }
 }

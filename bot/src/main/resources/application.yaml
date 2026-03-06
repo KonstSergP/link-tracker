@@ -4,6 +4,14 @@ server:
 spring:
   application:
     name: bot
+  grpc:
+    server:
+      port: 9090
+    client:
+      channels:
+        scrapper:
+          address: localhost:9091
+          negotiation-type: plaintext
 
 app:
   telegram:
@@ -13,3 +21,4 @@ app:
     debug: false
   scrapper:
     url: http://localhost:8081
+    client-type: http

@@ -1,0 +1,64 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "backend.academy.linktracker.grpc";
+
+message ChatId {
+    int64 chat_id = 1;
+}
+
+message AddLinkRequest {
+    int64 chat_id = 1;
+    string url = 2;
+    repeated string tags = 3;
+    repeated string filters = 4;
+}
+
+message LinkResponse {
+    int64 chat_id = 1;
+    string url = 2;
+    repeated string tags = 3;
+    repeated string filters = 4;
+}
+
+message ListLinksResponse {
+    repeated LinkResponse links = 1;
+    int32 size = 2;
+}
+
+message RemoveLinkRequest {
+    int64 chat_id = 1;
+    string link = 2;
+}
+
+message LinkUpdate {
+    int64 id = 1;
+    string url = 2;
+    string description = 3;
+    repeated int64 tg_chat_ids = 4;
+}
+
+message ApiErrorResponse {
+    string description = 1;
+    string code = 2;
+    string exception_name = 3;
+    string exception_message = 4;
+    repeated string stacktrace = 5;
+}
+
+message Empty {}
+
+service ScrapperChatService {
+    rpc RegisterChat (ChatId) returns (Empty);
+    rpc DeleteChat (ChatId) returns (Empty);
+}
+
+service ScrapperLinkService {
+    rpc AddLink (AddLinkRequest) returns (LinkResponse);
+    rpc RemoveLink (RemoveLinkRequest) returns (LinkResponse);
+    rpc GetLinks (ChatId) returns (ListLinksResponse);
+}
+
+service BotService {
+    rpc SendUpdate (LinkUpdate) returns (Empty);
+}

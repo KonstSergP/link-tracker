@@ -4,6 +4,14 @@ server:
 spring:
   application:
     name: scrapper
+  grpc:
+    server:
+      port: 9091
+    client:
+      channels:
+        bot:
+          address: localhost:9090
+          negotiation-type: plaintext
 
 app:
   stackoverflow:
@@ -15,5 +23,6 @@ app:
     url: "https://api.github.com"
   bot:
     url: http://localhost:8080
+    client-type: http
   scheduler:
-    interval: 300000
+    interval: 15000
