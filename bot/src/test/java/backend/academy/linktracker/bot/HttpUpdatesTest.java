@@ -2,8 +2,10 @@ package backend.academy.linktracker.bot;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -18,7 +20,6 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.validation.BeanPropertyBindingResult;
@@ -41,16 +42,24 @@ class HttpUpdatesTest {
     void updates_shouldSendMessagesToAllChats() throws Exception {
         LinkUpdate update = new LinkUpdate(1, "http://example.com", "Test description", List.of(1L, 2L, 3L));
 
-        mockMvc.perform(post("/updates")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(update)))
+        mockMvc.perform(post("/updates").contentType(APPLICATION_JSON).content(objectMapper.writeValueAsString(update)))
                 .andExpect(status().isOk());
 
         verify(bot, times(3)).execute(any(SendMessage.class));
     }
 
     @Test
-    void handleValidationException_shouldReturnApiErrorResponseWithDetails() {
+    void updates_withInvalidBody_shouldReturnBadRequest() throws Exception {
+        String invalidJson = "{\"tgChatIds\": [1, 2], \"description\": 123}";
+
+        mockMvc.perform(post("/updates").contentType(APPLICATION_JSON).content(invalidJson))
+                .andExpect(status().isBadRequest());
+
+        verify(bot, never()).execute(any(SendMessage.class));
+    }
+
+    @Test
+    void handleValidationException_shouldGetApiErrorResponse() {
         BeanPropertyBindingResult bindingResult = new BeanPropertyBindingResult(new Object(), "target");
         bindingResult.addError(new FieldError("target", "tgChatIds", "must not be null"));
         bindingResult.addError(new FieldError("target", "description", "must not be blank"));
