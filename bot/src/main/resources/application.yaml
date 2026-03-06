@@ -10,7 +10,7 @@ spring:
     client:
       channels:
         scrapper:
-          address: localhost:9091
+          address: ${SCRAPPER_GRPC_URL:localhost:9091}
           negotiation-type: plaintext
 
 app:
@@ -20,5 +20,5 @@ app:
     update-listener-sleep: 1s
     debug: false
   scrapper:
-    url: http://localhost:8081
+    url: ${SCRAPPER_HTTP_URL:http://localhost:8081}
     client-type: http
