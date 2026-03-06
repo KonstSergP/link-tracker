@@ -1,15 +1,17 @@
 package backend.academy.linktracker.bot;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
+import backend.academy.linktracker.bot.client.ScrapperClient;
+import backend.academy.linktracker.bot.dto.BotResponse;
+import backend.academy.linktracker.bot.exception.ChatAlreadyExistsException;
 import backend.academy.linktracker.bot.handler.HelpCommandHandler;
 import backend.academy.linktracker.bot.handler.StartCommandHandler;
 import backend.academy.linktracker.bot.handler.UnknownCommandHandler;
-import backend.academy.linktracker.bot.dto.BotResponse;
 import com.pengrad.telegrambot.model.Update;
 import com.pengrad.telegrambot.utility.BotUtils;
 import java.util.List;
@@ -22,12 +24,12 @@ class BotBaseCommandsTest {
     private StartCommandHandler startCommandHandler;
     private HelpCommandHandler helpCommandHandler;
     private UnknownCommandHandler unknownCommandHandler;
-    private UserRepository userRepositoryMock;
+    private ScrapperClient scrapperClient;
 
     @BeforeEach
     void setUp() {
-        userRepositoryMock = mock(UserRepository.class);
-        startCommandHandler = new StartCommandHandler(userRepositoryMock);
+        scrapperClient = mock(ScrapperClient.class);
+        startCommandHandler = new StartCommandHandler(scrapperClient);
         unknownCommandHandler = new UnknownCommandHandler();
         helpCommandHandler = new HelpCommandHandler(List.of(startCommandHandler));
     }
@@ -36,12 +38,13 @@ class BotBaseCommandsTest {
     @DisplayName("POS: При получении /start бот отвечает приветственным сообщением")
     void shouldHandleStartCommand() {
         Update update = createUpdateExample("/start");
-        when(userRepositoryMock.isUserRegistered(12345L)).thenReturn(false);
+        doThrow(ChatAlreadyExistsException.class).when(scrapperClient).registerChat(12345L);
 
         BotResponse response = startCommandHandler.handle(update);
 
-        assertTrue(response.text().contains("Добро пожаловать"));
-        verify(userRepositoryMock, times(1)).registerUser(12345L);
+        System.out.println(response);
+        assertTrue(response.text().contains("уже зарегистрированы"));
+        verify(scrapperClient, times(1)).registerChat(12345L);
     }
 
     @Test

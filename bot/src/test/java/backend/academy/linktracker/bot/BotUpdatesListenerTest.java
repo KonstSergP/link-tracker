@@ -1,129 +1,130 @@
 package backend.academy.linktracker.bot;
 
 import static com.pengrad.telegrambot.UpdatesListener.CONFIRMED_UPDATES_ALL;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.any;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import backend.academy.linktracker.bot.handler.CommandHandler;
-import backend.academy.linktracker.bot.handler.UnknownCommandHandler;
 import backend.academy.linktracker.bot.dto.BotResponse;
+import backend.academy.linktracker.bot.handler.StateHandler;
 import backend.academy.linktracker.bot.listener.BotUpdatesListener;
 import com.pengrad.telegrambot.TelegramBot;
+import com.pengrad.telegrambot.model.Chat;
+import com.pengrad.telegrambot.model.Message;
 import com.pengrad.telegrambot.model.Update;
 import com.pengrad.telegrambot.request.SendMessage;
-import com.pengrad.telegrambot.utility.BotUtils;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Captor;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
-public class BotUpdatesListenerTest {
+@ExtendWith(MockitoExtension.class)
+class BotUpdatesListenerTest {
 
-    private TelegramBot telegramBotMock;
-    private CommandHandler commandHandlerMock;
-    private UnknownCommandHandler unknownCommandHandlerMock;
-    private BotUpdatesListener botUpdatesListener;
+    @Mock
+    private TelegramBot bot;
+
+    @Mock
+    private StateHandler stateHandler;
+
+    @Mock
+    private Update update;
+
+    @Mock
+    private Message message;
+
+    @Mock
+    private Chat chat;
+
+    @Captor
+    private ArgumentCaptor<SendMessage> sendMessageCaptor;
+
+    private BotUpdatesListener listener;
 
     @BeforeEach
     void setUp() {
-        telegramBotMock = mock(TelegramBot.class);
-        commandHandlerMock = mock(CommandHandler.class);
-        unknownCommandHandlerMock = mock(UnknownCommandHandler.class);
-
-        when(commandHandlerMock.command()).thenReturn("test");
-
-        botUpdatesListener =
-                new BotUpdatesListener(telegramBotMock, List.of(commandHandlerMock), unknownCommandHandlerMock);
+        listener = new BotUpdatesListener(bot, stateHandler);
     }
 
     @Test
-    @DisplayName("POS: Если команда известна, вызывается соответствующий CommandHandler")
-    void shouldProcessKnownCommand() {
-        Update update = createUpdateExample("/test");
-        BotResponse expectedResponse = new BotResponse("Test Handled");
-        when(commandHandlerMock.handle(any(Update.class))).thenReturn(expectedResponse);
+    void shouldSkipUpdateWhenMessageIsNull() {
+        when(update.message()).thenReturn(null);
 
-        int result = botUpdatesListener.process(List.of(update));
+        int result = listener.process(List.of(update));
 
-        assertEquals(CONFIRMED_UPDATES_ALL, result);
-        verify(commandHandlerMock, times(1)).handle(any(Update.class));
-        verify(unknownCommandHandlerMock, never()).handle(any());
-        verify(telegramBotMock, times(1)).execute(any(SendMessage.class));
+        assertThat(result).isEqualTo(CONFIRMED_UPDATES_ALL);
+        verify(stateHandler, never()).handle(any());
+        verify(bot, never()).execute(any());
     }
 
     @Test
-    @DisplayName("NEG: Если команда неизвестна, вызывается UnknownCommandHandler")
-    void shouldProcessUnknownCommand() {
-        Update update = createUpdateExample("/abracadabra");
-        BotResponse expectedResponse = new BotResponse("Unknown Command");
-        when(unknownCommandHandlerMock.handle(any(Update.class))).thenReturn(expectedResponse);
+    void shouldSkipUpdateWhenMessageTextIsNull() {
+        when(update.message()).thenReturn(message);
+        when(message.text()).thenReturn(null);
 
-        int result = botUpdatesListener.process(List.of(update));
+        int result = listener.process(List.of(update));
 
-        assertEquals(CONFIRMED_UPDATES_ALL, result);
-        verify(commandHandlerMock, never()).handle(any());
-        verify(unknownCommandHandlerMock, times(1)).handle(any(Update.class));
-        verify(telegramBotMock, times(1)).execute(any(SendMessage.class));
+        assertThat(result).isEqualTo(CONFIRMED_UPDATES_ALL);
+        verify(stateHandler, never()).handle(any());
+        verify(bot, never()).execute(any());
     }
 
     @Test
-    @DisplayName("NEG: Игнорируются апдейты без текста")
-    void shouldIgnoreUpdateWithoutText() {
-        String jsonWithoutText = """
-            {
-              "message": {
-                "chat": {
-                  "id": 12345
-                }
-              }
-            }
-            """;
-        Update update = BotUtils.parseUpdate(jsonWithoutText);
+    void shouldProcessValidUpdate() {
+        long chatId = 123L;
+        String text = "/start";
+        String responseText = "Hello";
 
-        int result = botUpdatesListener.process(List.of(update));
+        when(update.message()).thenReturn(message);
+        when(message.text()).thenReturn(text);
+        when(message.chat()).thenReturn(chat);
+        when(chat.id()).thenReturn(chatId);
+        when(stateHandler.handle(update)).thenReturn(new BotResponse(responseText));
 
-        assertEquals(CONFIRMED_UPDATES_ALL, result);
-        verify(commandHandlerMock, never()).handle(any());
-        verify(unknownCommandHandlerMock, never()).handle(any());
-        verify(telegramBotMock, never()).execute(any());
+        int result = listener.process(List.of(update));
+
+        assertThat(result).isEqualTo(CONFIRMED_UPDATES_ALL);
+        verify(stateHandler, times(1)).handle(update);
+        verify(bot, times(1)).execute(sendMessageCaptor.capture());
+
+        SendMessage sent = sendMessageCaptor.getValue();
+        assertThat(sent.getChatId()).isEqualTo(chatId);
+        assertThat(sent.getText()).isEqualTo(responseText);
     }
 
     @Test
-    @DisplayName("POS: Корректно обрабатывается список из нескольких апдейтов")
     void shouldProcessMultipleUpdates() {
-        Update knownUpdate = createUpdateExample("/test");
-        Update unknownUpdate = createUpdateExample("/blabla");
-        Update emptyUpdate = BotUtils.parseUpdate("{\"message\": {\"chat\": {\"id\": 12345}}}");
+        Update update1 = mock(Update.class);
+        Update update2 = mock(Update.class);
+        Message message1 = mock(Message.class);
+        Message message2 = mock(Message.class);
+        Chat chat1 = mock(Chat.class);
+        Chat chat2 = mock(Chat.class);
 
-        BotResponse knownResponse = new BotResponse("Known");
-        BotResponse unknownResponse = new BotResponse("Unknown");
-        when(commandHandlerMock.handle(knownUpdate)).thenReturn(knownResponse);
-        when(unknownCommandHandlerMock.handle(unknownUpdate)).thenReturn(unknownResponse);
+        when(update1.message()).thenReturn(message1);
+        when(message1.text()).thenReturn("/start");
+        when(message1.chat()).thenReturn(chat1);
+        when(chat1.id()).thenReturn(1L);
+        when(stateHandler.handle(update1)).thenReturn(new BotResponse("resp1"));
 
-        int result = botUpdatesListener.process(List.of(knownUpdate, emptyUpdate, unknownUpdate));
+        when(update2.message()).thenReturn(message2);
+        when(message2.text()).thenReturn("/help");
+        when(message2.chat()).thenReturn(chat2);
+        when(chat2.id()).thenReturn(2L);
+        when(stateHandler.handle(update2)).thenReturn(new BotResponse("resp2"));
 
-        assertEquals(CONFIRMED_UPDATES_ALL, result);
-        verify(commandHandlerMock, times(1)).handle(any());
-        verify(unknownCommandHandlerMock, times(1)).handle(any());
-        verify(telegramBotMock, times(2)).execute(any(SendMessage.class));
-    }
+        int result = listener.process(List.of(update1, update2));
 
-    private Update createUpdateExample(String text) {
-        String json = String.format("""
-            {
-              "message": {
-                "chat": {
-                  "id": 12345
-                },
-                "text": "%s"
-              }
-            }
-            """, text);
-        return BotUtils.parseUpdate(json);
+        assertThat(result).isEqualTo(CONFIRMED_UPDATES_ALL);
+        verify(stateHandler, times(2)).handle(any());
+        verify(bot, times(2)).execute(any());
     }
 }

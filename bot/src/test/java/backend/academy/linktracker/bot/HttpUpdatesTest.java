@@ -1,0 +1,68 @@
+package backend.academy.linktracker.bot;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import backend.academy.linktracker.bot.controller.HttpControllerExceptionHandler;
+import backend.academy.linktracker.bot.controller.HttpUpdatesController;
+import backend.academy.linktracker.bot.dto.ApiErrorResponse;
+import backend.academy.linktracker.bot.dto.LinkUpdate;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.pengrad.telegrambot.TelegramBot;
+import com.pengrad.telegrambot.request.SendMessage;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.validation.BeanPropertyBindingResult;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+
+@WebMvcTest(HttpUpdatesController.class)
+class HttpUpdatesTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockitoBean
+    private TelegramBot bot;
+
+    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final HttpControllerExceptionHandler handler = new HttpControllerExceptionHandler();
+
+    @Test
+    void updates_shouldSendMessagesToAllChats() throws Exception {
+        LinkUpdate update = new LinkUpdate(1, "http://example.com", "Test description", List.of(1L, 2L, 3L));
+
+        mockMvc.perform(post("/updates")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(update)))
+                .andExpect(status().isOk());
+
+        verify(bot, times(3)).execute(any(SendMessage.class));
+    }
+
+    @Test
+    void handleValidationException_shouldReturnApiErrorResponseWithDetails() {
+        BeanPropertyBindingResult bindingResult = new BeanPropertyBindingResult(new Object(), "target");
+        bindingResult.addError(new FieldError("target", "tgChatIds", "must not be null"));
+        bindingResult.addError(new FieldError("target", "description", "must not be blank"));
+        MethodArgumentNotValidException ex = new MethodArgumentNotValidException(null, bindingResult);
+
+        ApiErrorResponse response = handler.handleValidationException(ex);
+
+        assertThat(response.description()).isEqualTo("Некорректные параметры запроса");
+        assertThat(response.code()).isEqualTo("400");
+        assertThat(response.exceptionName()).isEqualTo("MethodArgumentNotValidException");
+        assertThat(response.exceptionMessage())
+                .contains("tgChatIds: must not be null", "description: must not be blank");
+        assertThat(response.stacktrace()).isNotEmpty();
+    }
+}

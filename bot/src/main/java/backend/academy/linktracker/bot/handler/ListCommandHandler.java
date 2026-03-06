@@ -62,7 +62,7 @@ public class ListCommandHandler implements CommandHandler {
             if (!link.tags().isEmpty())
                 sb.append("   tags: ").append(formatList(link.tags())).append("\n");
             if (!link.filters().isEmpty())
-                sb.append("   filters: ").append(formatList(link.filters())).append("\n\n");
+                sb.append("   filters: ").append(formatList(link.filters())).append("\n");
         }
         return sb.toString();
     }
