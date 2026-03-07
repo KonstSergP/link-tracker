@@ -8,11 +8,11 @@ import java.util.regex.Pattern;
 public class UrlParser {
 
     // https://github.com/owner/repo
-    private static final Pattern GITHUB_PATTERN = Pattern.compile("https://github.com/([^/]+)/([^/]+)");
+    private static final Pattern GITHUB_PATTERN = Pattern.compile("https://github.com/([^/]+)/([^/#?]+)(/?|#.*|\\?.*)$");
 
     // https://stackoverflow.com/questions/12345/some-title
     private static final Pattern STACKOVERFLOW_PATTERN =
-            Pattern.compile("https://stackoverflow.com/questions/(\\d+)/.*");
+            Pattern.compile("https://stackoverflow.com/questions/(\\d+)($|/.*)");
 
     public record GitHubRepoInfo(String owner, String repo) {}
 

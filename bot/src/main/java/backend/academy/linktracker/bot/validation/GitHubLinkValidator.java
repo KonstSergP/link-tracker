@@ -7,7 +7,7 @@ import java.util.regex.Pattern;
 @Component
 public class GitHubLinkValidator implements LinkValidator {
     private static final String GITHUB_HOST = "github.com";
-    private static final Pattern GITHUB_PATH_PATTERN = Pattern.compile("^/[^/]+/[^/]+/?$");
+    private static final Pattern GITHUB_PATH_PATTERN = Pattern.compile("^/[^/]+/[^/]+(/?|#.*|\\?.*)$");
 
     @Override
     public boolean supports(URI uri) {

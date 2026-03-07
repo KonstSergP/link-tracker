@@ -17,13 +17,20 @@ public class StackOverflowClient {
     }
 
     public StackOverflowQuestionResponse fetchQuestion(long questionId) {
-        var wrapper = client.get()
-                .uri("/questions/{id}?site=stackoverflow", questionId)
-                .retrieve()
-                .body(StackOverflowQuestionsResponse.class);
+        try {
+            var wrapper = client.get()
+                    .uri(uriBuilder -> uriBuilder
+                            .path("/questions/{id}")
+                            .queryParam("site", "stackoverflow")
+                            .build(questionId))
+                    .retrieve()
+                    .body(StackOverflowQuestionsResponse.class);
 
-        if (wrapper != null && wrapper.items() != null && !wrapper.items().isEmpty()) {
-            return wrapper.items().getFirst();
+            if (wrapper != null && !wrapper.items().isEmpty()) {
+                return wrapper.items().getFirst();
+            }
+        } catch (Exception e) {
+            throw new StackOverflowQuestionException();
         }
         throw new StackOverflowQuestionException();
     }
