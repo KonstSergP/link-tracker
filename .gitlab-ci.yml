@@ -24,11 +24,6 @@ build:
   stage: build
   script:
     - ./mvnw package -DskipTests=true -Djacoco.skip=true
-  artifacts:
-    paths:
-      - scrapper/target/scrapper-*.jar
-      - bot/target/bot-*.jar
-    expire_in: 1 hour
 
 lint:
   stage: lint
@@ -55,5 +50,6 @@ test:
   before_script:
     - apt-get update && apt-get install -y docker.io
     - echo "$CI_JOB_TOKEN" | docker login gitlab.education.tbank.ru:443 -u gitlab-ci-token --password-stdin
+    - ./mvnw package -DskipTests=true -Djacoco.skip=true
   script:
     - ./mvnw verify
