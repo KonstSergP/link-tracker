@@ -1,8 +1,8 @@
 package backend.academy.linktracker.bot.validation;
 
-import org.springframework.stereotype.Component;
 import java.net.URI;
 import java.util.regex.Pattern;
+import org.springframework.stereotype.Component;
 
 @Component
 public class StackOverflowLinkValidator implements LinkValidator {
@@ -12,6 +12,6 @@ public class StackOverflowLinkValidator implements LinkValidator {
     @Override
     public boolean supports(URI uri) {
         return STACKOVERFLOW_HOST.equalsIgnoreCase(uri.getHost())
-            && STACKOVERFLOW_PATH_PATTERN.matcher(uri.getPath()).matches();
+                && STACKOVERFLOW_PATH_PATTERN.matcher(uri.getPath()).matches();
     }
 }

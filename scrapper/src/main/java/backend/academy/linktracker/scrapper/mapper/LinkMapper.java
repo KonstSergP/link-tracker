@@ -1,8 +1,8 @@
 package backend.academy.linktracker.scrapper.mapper;
 
 import backend.academy.linktracker.scrapper.dto.AddLinkRequest;
-import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.dto.LinkResponse;
+import backend.academy.linktracker.scrapper.model.Link;
 import org.springframework.stereotype.Component;
 
 @Component

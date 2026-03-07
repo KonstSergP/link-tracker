@@ -1,14 +1,14 @@
 package backend.academy.linktracker.bot;
 
+import static backend.academy.linktracker.bot.model.UserState.WAITING_FOR_TAGS;
+import static backend.academy.linktracker.bot.model.UserState.WAITING_FOR_URL;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import backend.academy.linktracker.bot.model.Session;
 import backend.academy.linktracker.bot.model.UserState;
 import backend.academy.linktracker.bot.repository.InMemorySessionRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import static backend.academy.linktracker.bot.model.UserState.WAITING_FOR_TAGS;
-import static backend.academy.linktracker.bot.model.UserState.WAITING_FOR_URL;
-import static org.assertj.core.api.Assertions.assertThat;
 
 class InMemorySessionRepositoryTest {
 

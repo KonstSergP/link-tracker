@@ -1,14 +1,15 @@
 package backend.academy.linktracker.scrapper.utils;
 
-import org.springframework.stereotype.Component;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.springframework.stereotype.Component;
 
 @Component
 public class UrlParser {
 
     // https://github.com/owner/repo
-    private static final Pattern GITHUB_PATTERN = Pattern.compile("https://github.com/([^/]+)/([^/#?]+)(/?|#.*|\\?.*)$");
+    private static final Pattern GITHUB_PATTERN =
+            Pattern.compile("https://github.com/([^/]+)/([^/#?]+)(/?|#.*|\\?.*)$");
 
     // https://stackoverflow.com/questions/12345/some-title
     private static final Pattern STACKOVERFLOW_PATTERN =

@@ -16,8 +16,11 @@ public class LinkValidationService {
     public boolean isValid(String url) {
         try {
             URI uri = new URI(url);
+            if (uri.getHost() == null || uri.getPath() == null) {
+                return false;
+            }
             return validators.stream().anyMatch(validator -> validator.supports(uri));
-        } catch (URISyntaxException | NullPointerException e) {
+        } catch (URISyntaxException e) {
             return false;
         }
     }

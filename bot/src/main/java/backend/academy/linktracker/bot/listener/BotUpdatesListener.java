@@ -25,7 +25,8 @@ public class BotUpdatesListener implements UpdatesListener {
             }
             long chatId;
             if (update.callbackQuery() != null) {
-                chatId = update.callbackQuery().maybeInaccessibleMessage().chat().id();
+                chatId =
+                        update.callbackQuery().maybeInaccessibleMessage().chat().id();
                 bot.execute(new AnswerCallbackQuery(update.callbackQuery().id()));
             } else {
                 chatId = update.message().chat().id();

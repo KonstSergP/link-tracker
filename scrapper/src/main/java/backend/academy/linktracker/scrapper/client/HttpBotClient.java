@@ -30,6 +30,7 @@ public class HttpBotClient implements BotClient {
                 .toBodilessEntity();
     }
 
+    @SuppressWarnings("PMD.UnusedFormalParameter")
     private static void handleError(HttpRequest request, ClientHttpResponse response) {
         throw new InvalidRequestParametersException();
     }

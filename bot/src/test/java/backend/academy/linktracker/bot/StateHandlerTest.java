@@ -1,12 +1,10 @@
 package backend.academy.linktracker.bot;
 
-import static backend.academy.linktracker.bot.model.UserState.IDLE;
 import static backend.academy.linktracker.bot.model.UserState.WAITING_FOR_TAGS;
 import static backend.academy.linktracker.bot.model.UserState.WAITING_FOR_UNTRACK_URL;
 import static backend.academy.linktracker.bot.model.UserState.WAITING_FOR_URL;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.any;
-import static org.mockito.Mockito.anyLong;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;

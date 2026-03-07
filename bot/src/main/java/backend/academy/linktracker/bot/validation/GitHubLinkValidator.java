@@ -1,8 +1,8 @@
 package backend.academy.linktracker.bot.validation;
 
-import org.springframework.stereotype.Component;
 import java.net.URI;
 import java.util.regex.Pattern;
+import org.springframework.stereotype.Component;
 
 @Component
 public class GitHubLinkValidator implements LinkValidator {
@@ -12,6 +12,6 @@ public class GitHubLinkValidator implements LinkValidator {
     @Override
     public boolean supports(URI uri) {
         return GITHUB_HOST.equalsIgnoreCase(uri.getHost())
-            && GITHUB_PATH_PATTERN.matcher(uri.getPath()).matches();
+                && GITHUB_PATH_PATTERN.matcher(uri.getPath()).matches();
     }
 }
