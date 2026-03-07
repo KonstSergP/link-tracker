@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.springframework.web.client.RestClient;
 
-class HttpBotClientWireMockTest {
+class HttpBotClientTest {
 
     @RegisterExtension
     static WireMockExtension wireMock = WireMockExtension.newInstance()

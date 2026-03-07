@@ -1,3 +1,9 @@
 package backend.academy.linktracker.bot.dto;
 
-public record BotResponse(String text) {}
+import com.pengrad.telegrambot.model.request.Keyboard;
+
+public record BotResponse(String text, Keyboard keyboard) {
+    public BotResponse(String text) {
+        this(text, null);
+    }
+}

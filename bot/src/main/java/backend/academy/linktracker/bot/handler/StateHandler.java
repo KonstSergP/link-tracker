@@ -36,8 +36,16 @@ public class StateHandler {
     }
 
     public BotResponse handle(Update update) {
-        long chatId = update.message().chat().id();
-        String text = update.message().text().trim();
+        String text;
+        long chatId;
+        if (update.callbackQuery() != null) {
+            chatId = update.callbackQuery().maybeInaccessibleMessage().chat().id();
+            text = update.callbackQuery().data();
+        } else {
+            chatId = update.message().chat().id();
+            text = update.message().text().trim();
+        }
+
         Session session = sessions.getSession(chatId);
 
         if (text.startsWith("/")) {

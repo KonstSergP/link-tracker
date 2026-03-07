@@ -13,6 +13,8 @@ import backend.academy.linktracker.bot.model.Session;
 import backend.academy.linktracker.bot.repository.SessionRepository;
 import backend.academy.linktracker.bot.validation.LinkValidationService;
 import com.pengrad.telegrambot.model.Update;
+import com.pengrad.telegrambot.model.request.InlineKeyboardButton;
+import com.pengrad.telegrambot.model.request.InlineKeyboardMarkup;
 import java.util.Arrays;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -52,8 +54,15 @@ public class TrackCommandHandler implements CommandHandler {
     }
 
     public BotResponse continueDialog(Update update) {
-        long chatId = update.message().chat().id();
-        String text = update.message().text().trim();
+        String text;
+        long chatId;
+        if (update.callbackQuery() != null) {
+            chatId = update.callbackQuery().maybeInaccessibleMessage().chat().id();
+            text = update.callbackQuery().data();
+        } else {
+            chatId = update.message().chat().id();
+            text = update.message().text().trim();
+        }
         Session session = sessions.getSession(chatId);
 
         return switch (session.getState()) {
@@ -73,12 +82,14 @@ public class TrackCommandHandler implements CommandHandler {
         session.setState(WAITING_FOR_TAGS);
         session.setUrl(url);
         sessions.setSession(chatId, session);
-        return new BotResponse("Ссылка принята. Теперь введите теги через запятую (необязательно).");
+        return new BotResponse(
+                "Ссылка принята. Теперь введите теги через запятую.",
+                new InlineKeyboardMarkup(new InlineKeyboardButton("Пропустить").callbackData("Пропустить")));
     }
 
     private BotResponse handleTags(long chatId, Session session, String tagsText) {
         String url = session.getUrl();
-        List<String> tags = tagsText.isBlank()
+        List<String> tags = (tagsText.isBlank() || tagsText.equals("Пропустить"))
                 ? List.of()
                 : Arrays.stream(tagsText.split(","))
                         .map(String::trim)
