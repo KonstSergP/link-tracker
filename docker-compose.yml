@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  scrapper:
+    build:
+      context: ./scrapper
+    ports:
+      - "8081:8081"
+    environment:
+      - GITHUB_TOKEN=${GITHUB_TOKEN}
+      - STACKOVERFLOW_KEY=${STACKOVERFLOW_KEY}
+      - BOT_HTTP_URL=http://bot:8080
+  bot:
+    build:
+      context: ./bot
+    ports:
+      - "8080:8080"
+    environment:
+      - TELEGRAM_TOKEN=${TELEGRAM_TOKEN}
+      - SCRAPPER_HTTP_URL=http://scrapper:8081
+    depends_on:
+      - scrapper
