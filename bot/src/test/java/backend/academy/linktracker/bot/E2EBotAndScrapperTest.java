@@ -5,12 +5,15 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.springframework.http.HttpMethod.GET;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.Network;
+import org.testcontainers.images.builder.ImageFromDockerfile;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
@@ -20,19 +23,30 @@ public class E2EBotAndScrapperTest {
 
     static Network network = Network.newNetwork();
 
+    private static Path getModulePath(String moduleName) {
+        Path path = Paths.get(moduleName);
+        if (path.toFile().exists()) {
+            return path;
+        }
+        return Paths.get("../" + moduleName);
+    }
+
     @Container
-    static GenericContainer<?> scrapper = new GenericContainer<>("link-tracker-scrapper:latest")
+    static GenericContainer<?> scrapper = new GenericContainer<>(
+                    new ImageFromDockerfile().withFileFromPath(".", getModulePath("scrapper")))
             .withNetwork(network)
             .withNetworkAliases("scrapper")
             .withExposedPorts(8081);
 
     @Container
-    static GenericContainer<?> bot = new GenericContainer<>("link-tracker-bot:latest")
+    static GenericContainer<?> bot = new GenericContainer<>(
+                    new ImageFromDockerfile().withFileFromPath(".", getModulePath("bot")))
             .withNetwork(network)
             .dependsOn(scrapper)
             .withEnv("SPRING_PROFILES_ACTIVE", "test")
             .withEnv("TELEGRAM_TOKEN", "dummy_token")
-            .withEnv("SCRAPPER_HTTP_URL", "http://scrapper:8081")
+            .withEnv("APP_SCRAPPER_URL", "http://scrapper:8081")
+            .withEnv("APP_SCRAPPER_CLIENT_TYPE", "http")
             .withExposedPorts(8080);
 
     @Test
