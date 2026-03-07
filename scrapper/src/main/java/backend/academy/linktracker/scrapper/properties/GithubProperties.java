@@ -17,7 +17,6 @@ import org.springframework.validation.annotation.Validated;
 @NoArgsConstructor
 public class GithubProperties {
 
-    @NotEmpty
     private String token;
 
     @NotEmpty

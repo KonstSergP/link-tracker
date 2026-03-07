@@ -1,14 +1,21 @@
 package backend.academy.linktracker.scrapper.configuration;
 
-import backend.academy.linktracker.scrapper.client.GitHubClient;
-import backend.academy.linktracker.scrapper.client.StackOverflowClient;
+import static org.springframework.http.HttpHeaders.AUTHORIZATION;
+import static org.springframework.util.StringUtils.hasText;
+import static org.springframework.web.util.UriComponentsBuilder.fromUri;
+
 import backend.academy.linktracker.scrapper.properties.BotProperties;
 import backend.academy.linktracker.scrapper.properties.GithubProperties;
 import backend.academy.linktracker.scrapper.properties.StackoverflowProperties;
+import java.net.URI;
 import lombok.RequiredArgsConstructor;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpRequest;
+import org.springframework.http.client.support.HttpRequestWrapper;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.util.UriComponentsBuilder;
 
 @Configuration
 @RequiredArgsConstructor
@@ -25,11 +32,37 @@ public class ClientConfiguration {
 
     @Bean("github")
     public RestClient githubRestClient() {
-        return RestClient.builder().baseUrl(githubProperties.getUrl()).build();
+        var builder = RestClient.builder().baseUrl(githubProperties.getUrl());
+        if (hasText(githubProperties.getToken())) {
+            builder.defaultHeader(AUTHORIZATION, "Bearer " + githubProperties.getToken());
+        }
+
+        return builder.build();
     }
 
     @Bean("stackoverflow")
     public RestClient stackoverflowRestClient() {
-        return RestClient.builder().baseUrl(stackoverflowProperties.getUrl()).build();
+        var builder = RestClient.builder().baseUrl(stackoverflowProperties.getUrl());
+
+        if (hasText(stackoverflowProperties.getKey()) || hasText(stackoverflowProperties.getAccessToken())) {
+            builder.requestInterceptor((request, body, execution) -> {
+                UriComponentsBuilder uriBuilder = fromUri(request.getURI());
+                if (hasText(stackoverflowProperties.getKey())) {
+                    uriBuilder.queryParam("key", stackoverflowProperties.getKey());
+                }
+                if (hasText(stackoverflowProperties.getAccessToken())) {
+                    uriBuilder.queryParam("access_token", stackoverflowProperties.getAccessToken());
+                }
+                HttpRequest modifiedRequest = new HttpRequestWrapper(request) {
+                    @Override
+                    public @NotNull URI getURI() {
+                        return uriBuilder.build().toUri();
+                    }
+                };
+
+                return execution.execute(modifiedRequest, body);
+            });
+        }
+        return builder.build();
     }
 }
