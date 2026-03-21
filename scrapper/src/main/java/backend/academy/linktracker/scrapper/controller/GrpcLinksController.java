@@ -32,7 +32,7 @@ public class GrpcLinksController extends ScrapperLinkServiceGrpc.ScrapperLinkSer
     public void getLinks(ChatId request, StreamObserver<ListLinksResponse> responseObserver) {
         if (!chatRepository.isChatRegistered(request.getChatId())) throw new ChatNotExistException();
 
-        List<Link> links = linksRepository.getLinksByChatId(request.getChatId());
+        List<Link> links = linksRepository.getLinksByChatId(request.getChatId(), 1000, 0);
         List<LinkResponse> responses = links.stream()
                 .map(l -> LinkResponse.newBuilder()
                         .setChatId(request.getChatId())
@@ -51,11 +51,11 @@ public class GrpcLinksController extends ScrapperLinkServiceGrpc.ScrapperLinkSer
     @Override
     public void addLink(AddLinkRequest request, StreamObserver<LinkResponse> responseObserver) {
         if (!chatRepository.isChatRegistered(request.getChatId())) throw new ChatNotExistException();
-        if (linksRepository.existsByIdAndUrl(request.getChatId(), request.getUrl()))
+        if (linksRepository.existsByChatIdAndUrl(request.getChatId(), request.getUrl()))
             throw new LinkAlreadyExistsException();
 
         Link link = new Link(request.getUrl(), request.getTagsList(), request.getFiltersList());
-        linksRepository.addLink(request.getChatId(), link);
+        linksRepository.addLinkToChat(request.getChatId(), link);
 
         responseObserver.onNext(LinkResponse.newBuilder()
                 .setChatId(request.getChatId())
@@ -71,7 +71,7 @@ public class GrpcLinksController extends ScrapperLinkServiceGrpc.ScrapperLinkSer
         if (!chatRepository.isChatRegistered(request.getChatId())) throw new ChatNotExistException();
 
         Link link = linksRepository
-                .removeByIdAndUrl(request.getChatId(), request.getLink())
+                .removeByChatIdAndUrl(request.getChatId(), request.getLink())
                 .orElseThrow(LinkNotExistException::new);
 
         responseObserver.onNext(LinkResponse.newBuilder()

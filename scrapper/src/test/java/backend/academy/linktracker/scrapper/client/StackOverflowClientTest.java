@@ -1,21 +1,22 @@
-package backend.academy.linktracker.scrapper;
+package backend.academy.linktracker.scrapper.client;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
+import static java.time.LocalDateTime.now;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import backend.academy.linktracker.scrapper.client.StackOverflowClient;
 import backend.academy.linktracker.scrapper.dto.StackOverflowQuestionsResponse;
 import backend.academy.linktracker.scrapper.dto.StackOverflowQuestionsResponse.StackOverflowQuestionResponse;
 import backend.academy.linktracker.scrapper.exception.StackOverflowQuestionException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
-import java.time.OffsetDateTime;
+
+import java.time.LocalDateTime;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,7 +45,7 @@ class StackOverflowClientTest {
     @Test
     void fetchQuestion_success() throws Exception {
         long questionId = 12345L;
-        OffsetDateTime now = OffsetDateTime.now();
+        LocalDateTime now = now();
         StackOverflowQuestionResponse expectedQuestion = new StackOverflowQuestionResponse(now);
         StackOverflowQuestionsResponse wrapper = new StackOverflowQuestionsResponse(List.of(expectedQuestion));
 

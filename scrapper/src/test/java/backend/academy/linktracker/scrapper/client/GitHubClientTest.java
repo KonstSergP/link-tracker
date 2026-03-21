@@ -1,4 +1,4 @@
-package backend.academy.linktracker.scrapper;
+package backend.academy.linktracker.scrapper.client;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
@@ -7,9 +7,10 @@ import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMoc
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import backend.academy.linktracker.scrapper.client.GitHubClient;
 import backend.academy.linktracker.scrapper.dto.GitHubRepositoryResponse;
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
+
+import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -37,7 +38,7 @@ class GitHubClientTest {
     void fetchRepository_success() {
         String owner = "octocat";
         String repo = "Hello-World";
-        String updatedAt = "2023-10-01T12:34:56Z";
+        String updatedAt = "2023-10-01T12:34:56";
 
         wireMock.stubFor(get(urlEqualTo("/repos/" + owner + "/" + repo))
                 .willReturn(aResponse()
@@ -48,7 +49,7 @@ class GitHubClientTest {
         GitHubRepositoryResponse response = gitHubClient.fetchRepository(owner, repo);
 
         assertThat(response).isNotNull();
-        assertThat(response.updatedAt()).isEqualTo(OffsetDateTime.parse(updatedAt));
+        assertThat(response.updatedAt()).isEqualTo(LocalDateTime.parse(updatedAt));
     }
 
     @Test

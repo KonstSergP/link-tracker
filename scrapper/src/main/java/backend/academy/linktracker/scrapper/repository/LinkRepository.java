@@ -7,17 +7,15 @@ import java.util.Optional;
 
 public interface LinkRepository {
 
-    void addLink(Long id, Link link);
+    void addLinkToChat(Long chatId, Link link);
 
-    boolean existsByIdAndUrl(Long id, String url);
+    boolean existsByChatIdAndUrl(Long chatId, String url);
 
-    Optional<Link> removeByIdAndUrl(Long id, String url);
+    Optional<Link> removeByChatIdAndUrl(Long chatId, String url);
 
-    void removeById(Long id);
+    List<Link> getLinksByChatId(Long chatId, int limit, int offset);
 
-    List<Link> getLinksByChatId(Long id);
-
-    List<TrackedLink> findAllOutdatedLinks(long intervalMillis);
+    List<TrackedLink> findAllOutdatedLinks(long intervalMillis, int limit);
 
     void save(TrackedLink link);
 }

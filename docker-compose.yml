@@ -10,6 +10,14 @@ services:
       - GITHUB_TOKEN=${GITHUB_TOKEN}
       - STACKOVERFLOW_KEY=${STACKOVERFLOW_KEY}
       - BOT_HTTP_URL=http://bot:8080
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/linktracker
+    restart: always
+    networks:
+      - linktracker-net
+    depends_on:
+      migrations:
+        condition: service_completed_successfully
+
   bot:
     build:
       context: ./bot
@@ -18,5 +26,54 @@ services:
     environment:
       - TELEGRAM_TOKEN=${TELEGRAM_TOKEN}
       - SCRAPPER_HTTP_URL=http://scrapper:8081
+    restart: always
+    networks:
+      - linktracker-net
     depends_on:
-      - scrapper
+      scrapper:
+        condition: service_started
+
+  postgres:
+    image: postgres:16
+    container_name: linktracker-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: linktracker
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    restart: unless-stopped
+    networks:
+      - linktracker-net
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres -d linktracker" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  migrations:
+    image: liquibase/liquibase:4.25
+    container_name: linktracker-migrations
+    volumes:
+      - ./migrations:/liquibase/changelog
+    command:
+      - --url=jdbc:postgresql://postgres:5432/linktracker
+      - --changeLogFile=master.xml
+      - --username=postgres
+      - --password=postgres
+      - update
+    networks:
+      - linktracker-net
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+
+
+networks:
+  linktracker-net:
+    driver: bridge

@@ -1,6 +1,5 @@
 package backend.academy.linktracker.scrapper.scheduler;
 
-import static java.time.OffsetDateTime.now;
 
 import backend.academy.linktracker.scrapper.client.BotClient;
 import backend.academy.linktracker.scrapper.client.GitHubClient;
@@ -9,12 +8,15 @@ import backend.academy.linktracker.scrapper.dto.LinkUpdate;
 import backend.academy.linktracker.scrapper.model.TrackedLink;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import backend.academy.linktracker.scrapper.utils.UrlParser;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+
+import java.util.List;
+
+import static java.time.LocalDateTime.now;
 
 @Slf4j
 @Component
@@ -32,7 +34,7 @@ public class LinkUpdateScheduler {
 
     @Scheduled(fixedDelayString = "${app.scheduler.interval}")
     public void updateLinks() {
-        List<TrackedLink> linksToCheck = linkRepository.findAllOutdatedLinks(intervalMillis);
+        List<TrackedLink> linksToCheck = linkRepository.findAllOutdatedLinks(intervalMillis, 100);
 
         for (var link : linksToCheck) {
             try {

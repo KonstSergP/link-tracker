@@ -11,18 +11,13 @@ import backend.academy.linktracker.scrapper.mapper.LinkMapper;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.repository.ChatRepository;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
+import backend.academy.linktracker.scrapper.service.LinkService;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/links")
@@ -30,15 +25,17 @@ import org.springframework.web.bind.annotation.RestController;
 @ConditionalOnProperty(prefix = "app.bot", name = "client-type", havingValue = "http", matchIfMissing = true)
 public class HttpLinksController {
 
-    private final LinkRepository linksRepository;
-    private final ChatRepository chatRepository;
+    private final LinkService linkService;
     private final LinkMapper linkMapper;
 
     @GetMapping
-    public ListLinksResponse getLinks(@RequestHeader("Tg-Chat-Id") long tgChatId) {
-        if (!chatRepository.isChatRegistered(tgChatId)) throw new ChatNotExistException();
+    public ListLinksResponse getLinks(
+            @RequestHeader("Tg-Chat-Id") long tgChatId,
+            @RequestParam(defaultValue = "100") int limit,
+            @RequestParam(defaultValue = "0") int offset) {
 
-        List<Link> links = linksRepository.getLinksByChatId(tgChatId);
+        List<Link> links = linkService.getLinks(tgChatId, limit, offset);
+
         List<LinkResponse> responses =
                 links.stream().map(l -> linkMapper.toLinkResponse(tgChatId, l)).toList();
         return new ListLinksResponse(responses, responses.size());
@@ -47,22 +44,17 @@ public class HttpLinksController {
     @PostMapping
     public LinkResponse addLink(
             @RequestHeader("Tg-Chat-Id") long tgChatId, @RequestBody @Valid AddLinkRequest request) {
-        if (!chatRepository.isChatRegistered(tgChatId)) throw new ChatNotExistException();
-        if (linksRepository.existsByIdAndUrl(tgChatId, request.link())) throw new LinkAlreadyExistsException();
 
-        Link link = linkMapper.fromAddLinkRequest(request);
-        linksRepository.addLink(tgChatId, link);
-
-        return linkMapper.toLinkResponse(tgChatId, link);
+        Link linkToAdd = linkMapper.fromAddLinkRequest(request);
+        Link savedLink = linkService.addLink(tgChatId, linkToAdd);
+        return linkMapper.toLinkResponse(tgChatId, savedLink);
     }
 
     @DeleteMapping
     public LinkResponse deleteLink(
             @RequestHeader("Tg-Chat-Id") long tgChatId, @RequestBody @Valid RemoveLinkRequest request) {
-        if (!chatRepository.isChatRegistered(tgChatId)) throw new ChatNotExistException();
 
-        Optional<Link> link = linksRepository.removeByIdAndUrl(tgChatId, request.link());
-
-        return linkMapper.toLinkResponse(tgChatId, link.orElseThrow(LinkNotExistException::new));
+        Link deletedLink = linkService.removeLink(tgChatId, request.link());
+        return linkMapper.toLinkResponse(tgChatId, deletedLink);
     }
 }

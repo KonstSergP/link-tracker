@@ -1,28 +1,35 @@
 server:
-  port: 8081
+    port: 8081
 
 spring:
-  application:
-    name: scrapper
-  grpc:
-    server:
-      port: 9091
-    client:
-      channels:
-        bot:
-          address: ${BOT_GRPC_URL:localhost:9090}
-          negotiation-type: plaintext
+    application:
+        name: scrapper
+    grpc:
+        server:
+            port: 9091
+        client:
+            channels:
+                bot:
+                    address: ${BOT_GRPC_URL:localhost:9090}
+                    negotiation-type: plaintext
+    datasource:
+        url: jdbc:postgresql://localhost:5432/linktracker # docker-compose перезапишет
+        username: postgres
+        password: postgres
+        driver-class-name: org.postgresql.Driver
 
 app:
-  stackoverflow:
-    key: ${STACKOVERFLOW_KEY:}
-    access-token: ${STACKOVERFLOW_ACCESS_KEY:}
-    url: "https://api.stackexchange.com/2.3"
-  github:
-    token: ${GITHUB_TOKEN:}
-    url: "https://api.github.com"
-  bot:
-    url: ${BOT_HTTP_URL:http://localhost:8080}
-    client-type: http
-  scheduler:
-    interval: 15000
+    stackoverflow:
+        key: ${STACKOVERFLOW_KEY:}
+        access-token: ${STACKOVERFLOW_ACCESS_KEY:}
+        url: "https://api.stackexchange.com/2.3"
+    github:
+        token: ${GITHUB_TOKEN:}
+        url: "https://api.github.com"
+    bot:
+        url: ${BOT_HTTP_URL:http://localhost:8080}
+        client-type: http
+    scheduler:
+        interval: 15000
+    database:
+        access-type: jdbc

@@ -1,14 +1,5 @@
 package backend.academy.linktracker.scrapper;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-import static org.springframework.test.util.ReflectionTestUtils.setField;
-
 import backend.academy.linktracker.scrapper.client.BotClient;
 import backend.academy.linktracker.scrapper.client.GitHubClient;
 import backend.academy.linktracker.scrapper.client.StackOverflowClient;
@@ -18,8 +9,6 @@ import backend.academy.linktracker.scrapper.model.TrackedLink;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import backend.academy.linktracker.scrapper.scheduler.LinkUpdateScheduler;
 import backend.academy.linktracker.scrapper.utils.UrlParser;
-import java.time.OffsetDateTime;
-import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -27,6 +16,13 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import java.time.LocalDateTime;
+import java.util.List;
+import static java.time.LocalDateTime.now;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.util.ReflectionTestUtils.setField;
 
 @ExtendWith(MockitoExtension.class)
 class LinkUpdateSchedulerTest {
@@ -49,8 +45,8 @@ class LinkUpdateSchedulerTest {
     @InjectMocks
     private LinkUpdateScheduler scheduler;
 
-    private final OffsetDateTime oldTime = OffsetDateTime.now().minusDays(1);
-    private final OffsetDateTime newTime = OffsetDateTime.now();
+    private final LocalDateTime oldTime = now().minusDays(1);
+    private final LocalDateTime newTime = now();
 
     @BeforeEach
     void setUp() {
@@ -60,7 +56,7 @@ class LinkUpdateSchedulerTest {
     @Test
     void shouldUpdateGitHubLinkWhenNewCommitArrives() {
         TrackedLink ghLink = new TrackedLink(1L, "https://github.com/user/repo", oldTime, oldTime);
-        when(linkRepository.findAllOutdatedLinks(5000L)).thenReturn(List.of(ghLink));
+        when(linkRepository.findAllOutdatedLinks(5000L, 100)).thenReturn(List.of(ghLink));
         when(urlParser.parseGitHubUrl(ghLink.getUrl())).thenReturn(new UrlParser.GitHubRepoInfo("user", "repo"));
         when(gitHubClient.fetchRepository("user", "repo")).thenReturn(new GitHubRepositoryResponse(newTime));
 
@@ -80,7 +76,7 @@ class LinkUpdateSchedulerTest {
     @Test
     void shouldNotSendUpdateWhenGitHubLinkHasNoChanges() {
         TrackedLink ghLink = new TrackedLink(1L, "https://github.com/user/repo", newTime, oldTime);
-        when(linkRepository.findAllOutdatedLinks(5000L)).thenReturn(List.of(ghLink));
+        when(linkRepository.findAllOutdatedLinks(5000L, 100)).thenReturn(List.of(ghLink));
         when(urlParser.parseGitHubUrl(ghLink.getUrl())).thenReturn(new UrlParser.GitHubRepoInfo("user", "repo"));
         when(gitHubClient.fetchRepository("user", "repo")).thenReturn(new GitHubRepositoryResponse(newTime));
 
@@ -94,7 +90,7 @@ class LinkUpdateSchedulerTest {
     void shouldContinueProcessingIfOneLinkThrowsException() {
         TrackedLink badLink = new TrackedLink(1L, "bad-url", oldTime, oldTime);
         TrackedLink goodLink = new TrackedLink(2L, "https://github.com/user/repo", oldTime, oldTime);
-        when(linkRepository.findAllOutdatedLinks(anyLong())).thenReturn(List.of(badLink, goodLink));
+        when(linkRepository.findAllOutdatedLinks(anyLong(), anyInt())).thenReturn(List.of(badLink, goodLink));
         when(urlParser.parseGitHubUrl("bad-url")).thenThrow(new RuntimeException("Bad URL"));
 
         when(urlParser.parseGitHubUrl(goodLink.getUrl())).thenReturn(new UrlParser.GitHubRepoInfo("user", "repo"));
