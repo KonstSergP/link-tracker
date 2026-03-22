@@ -1,6 +1,5 @@
 package backend.academy.linktracker.scrapper.repository.jpa;
 
-import backend.academy.linktracker.scrapper.exception.ChatNotExistException;
 import backend.academy.linktracker.scrapper.repository.ChatRepository;
 import backend.academy.linktracker.scrapper.repository.jpa.entity.ChatEntity;
 import backend.academy.linktracker.scrapper.repository.jpa.interfaces.JpaChatInterface;
@@ -14,7 +13,7 @@ import org.springframework.stereotype.Repository;
 public class JpaChatRepository implements ChatRepository {
 
     private final JpaChatInterface chatRepo;
-    
+
     @Override
     public boolean isChatRegistered(Long chatId) {
         return chatRepo.existsById(chatId);

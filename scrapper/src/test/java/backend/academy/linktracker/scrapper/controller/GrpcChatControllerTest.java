@@ -1,5 +1,9 @@
 package backend.academy.linktracker.scrapper.controller;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verify;
+
 import backend.academy.linktracker.grpc.ChatId;
 import backend.academy.linktracker.grpc.Empty;
 import backend.academy.linktracker.scrapper.exception.ChatAlreadyExistsException;
@@ -12,10 +16,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
 class GrpcChatControllerTest {

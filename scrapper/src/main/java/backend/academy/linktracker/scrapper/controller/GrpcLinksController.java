@@ -4,11 +4,10 @@ import backend.academy.linktracker.grpc.*;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.service.LinkService;
 import io.grpc.stub.StreamObserver;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.grpc.server.service.GrpcService;
-
-import java.util.List;
 
 @GrpcService
 @ConditionalOnProperty(prefix = "app.bot", name = "client-type", havingValue = "grpc")

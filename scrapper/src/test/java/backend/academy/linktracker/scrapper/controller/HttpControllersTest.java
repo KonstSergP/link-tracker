@@ -23,7 +23,6 @@ import backend.academy.linktracker.scrapper.service.LinkService;
 import backend.academy.linktracker.scrapper.service.TgChatService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
-
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -46,7 +45,7 @@ class HttpControllersTest {
     private LinkMapper linkMapper;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
-    
+
     private static final String TEST_URL = "https://github.com/user/repo";
 
     @Test
@@ -64,9 +63,9 @@ class HttpControllersTest {
         doThrow(new ChatAlreadyExistsException()).when(tgChatService).register(chatId);
 
         mockMvc.perform(post("/tg-chat/{id}", chatId))
-               .andExpect(status().isConflict())
-               .andExpect(jsonPath("$.code").value("409"))
-               .andExpect(jsonPath("$.exceptionName").value(ChatAlreadyExistsException.class.getSimpleName()));
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("409"))
+                .andExpect(jsonPath("$.exceptionName").value(ChatAlreadyExistsException.class.getSimpleName()));
     }
 
     @Test
@@ -84,9 +83,9 @@ class HttpControllersTest {
         doThrow(new ChatNotExistException()).when(tgChatService).unregister(chatId);
 
         mockMvc.perform(delete("/tg-chat/{id}", chatId))
-               .andExpect(status().isNotFound())
-               .andExpect(jsonPath("$.code").value("404"))
-               .andExpect(jsonPath("$.exceptionName").value(ChatNotExistException.class.getSimpleName()));
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("404"))
+                .andExpect(jsonPath("$.exceptionName").value(ChatNotExistException.class.getSimpleName()));
     }
 
     @Test
@@ -99,9 +98,9 @@ class HttpControllersTest {
         when(linkMapper.toLinkResponse(eq(chatId), any(Link.class))).thenReturn(responses.getFirst());
 
         mockMvc.perform(get("/links").header("Tg-Chat-Id", chatId))
-               .andExpect(status().isOk())
-               .andExpect(jsonPath("$.size").value(1))
-               .andExpect(jsonPath("$.links[0].url").value("url1"));
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.size").value(1))
+                .andExpect(jsonPath("$.links[0].url").value("url1"));
 
         verify(linkService).getLinks(chatId, 100, 0);
     }
@@ -146,11 +145,11 @@ class HttpControllersTest {
         when(linkService.addLink(eq(chatId), any(Link.class))).thenThrow(new ChatNotExistException());
 
         mockMvc.perform(post("/links")
-                       .header("Tg-Chat-Id", chatId)
-                       .contentType(APPLICATION_JSON)
-                       .content(objectMapper.writeValueAsString(request)))
-               .andExpect(status().isNotFound())
-               .andExpect(jsonPath("$.exceptionName").value(ChatNotExistException.class.getSimpleName()));
+                        .header("Tg-Chat-Id", chatId)
+                        .contentType(APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.exceptionName").value(ChatNotExistException.class.getSimpleName()));
     }
 
     @Test

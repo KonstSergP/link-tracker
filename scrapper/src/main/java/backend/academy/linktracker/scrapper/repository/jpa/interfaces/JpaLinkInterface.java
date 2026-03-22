@@ -1,12 +1,11 @@
 package backend.academy.linktracker.scrapper.repository.jpa.interfaces;
 
 import backend.academy.linktracker.scrapper.repository.jpa.entity.LinkEntity;
-import org.springframework.data.domain.Limit;
-import org.springframework.data.jpa.repository.JpaRepository;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.Limit;
+import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface JpaLinkInterface extends JpaRepository<LinkEntity, Long> {
     Optional<LinkEntity> findByUrl(String url);

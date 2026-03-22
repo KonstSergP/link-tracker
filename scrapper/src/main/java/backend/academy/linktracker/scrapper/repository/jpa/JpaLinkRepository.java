@@ -1,5 +1,8 @@
 package backend.academy.linktracker.scrapper.repository.jpa;
 
+import static java.time.LocalDateTime.now;
+import static java.time.temporal.ChronoUnit.MILLIS;
+
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.TrackedLink;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
@@ -11,18 +14,15 @@ import backend.academy.linktracker.scrapper.repository.jpa.interfaces.JpaChatInt
 import backend.academy.linktracker.scrapper.repository.jpa.interfaces.JpaLinkChatInterface;
 import backend.academy.linktracker.scrapper.repository.jpa.interfaces.JpaLinkInterface;
 import backend.academy.linktracker.scrapper.repository.jpa.interfaces.JpaTagInterface;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
-import static java.time.LocalDateTime.now;
-import static java.time.temporal.ChronoUnit.MILLIS;
 
 @Repository
 @ConditionalOnProperty(prefix = "app.database", name = "access-type", havingValue = "orm")
@@ -82,7 +82,7 @@ public class JpaLinkRepository implements LinkRepository {
         if (chatLinkOpt.isEmpty()) {
             return Optional.empty();
         }
-        LinkChatEntity chatLink = chatLinkOpt.get();
+        LinkChatEntity chatLink = chatLinkOpt.orElseThrow();
         LinkEntity linkEntity = chatLink.getLink();
 
         List<String> tags = chatLink.getTags().stream().map(TagEntity::getName).toList();

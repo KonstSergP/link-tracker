@@ -3,12 +3,6 @@ package backend.academy.linktracker.scrapper.repository.jdbc;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.TrackedLink;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
-import lombok.RequiredArgsConstructor;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
@@ -17,6 +11,11 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import lombok.RequiredArgsConstructor;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 @RequiredArgsConstructor
@@ -102,8 +101,8 @@ public class JdbcLinkRepository implements LinkRepository {
             return Optional.empty();
         }
 
-        Long linkId = linkDataOpt.get().getKey();
-        Link linkToDelete = linkDataOpt.get().getValue();
+        Long linkId = linkDataOpt.orElseThrow().getKey();
+        Link linkToDelete = linkDataOpt.orElseThrow().getValue();
 
         jdbcClient
                 .sql("DELETE FROM link_chat WHERE chat_id = ? AND link_id = ?")

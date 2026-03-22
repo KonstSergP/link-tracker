@@ -1,23 +1,20 @@
 package backend.academy.linktracker.scrapper.repository;
 
+import static java.time.LocalDateTime.now;
+import static java.time.temporal.ChronoUnit.MILLIS;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import backend.academy.linktracker.scrapper.IntegrationTestBase;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.TrackedLink;
-import jakarta.persistence.EntityManager;
-import org.assertj.core.data.TemporalUnitWithinOffset;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
-
-import static java.time.LocalDateTime.now;
-import static java.time.temporal.ChronoUnit.MILLIS;
-import static org.assertj.core.api.Assertions.assertThat;
 
 @Transactional
 public abstract class LinkRepositoryTest extends IntegrationTestBase {
@@ -33,7 +30,7 @@ public abstract class LinkRepositoryTest extends IntegrationTestBase {
 
     private static final Long CHAT_ID = 12345L;
     private static final String TEST_URL = "https://github.com/spring-projects/spring-boot";
-    
+
     protected void flushIfNeeded() {}
 
     @BeforeEach
@@ -138,11 +135,12 @@ public abstract class LinkRepositoryTest extends IntegrationTestBase {
     @Test
     void removeByChatIdAndUrl_shouldRemoveOrphanedLinkFromLinksTable() {
         linkRepository.addLinkToChat(CHAT_ID, new Link(TEST_URL, List.of(), List.of()));
-        
+
         linkRepository.removeByChatIdAndUrl(CHAT_ID, TEST_URL);
         flushIfNeeded();
 
-        long linksCountAfter = jdbcClient.sql("SELECT COUNT(*) FROM links").query(Long.class).single();
+        long linksCountAfter =
+                jdbcClient.sql("SELECT COUNT(*) FROM links").query(Long.class).single();
         assertThat(linksCountAfter).isZero();
     }
 
@@ -156,7 +154,8 @@ public abstract class LinkRepositoryTest extends IntegrationTestBase {
         linkRepository.removeByChatIdAndUrl(CHAT_ID, TEST_URL);
         flushIfNeeded();
 
-        long linksCountAfter = jdbcClient.sql("SELECT COUNT(*) FROM links").query(Long.class).single();
+        long linksCountAfter =
+                jdbcClient.sql("SELECT COUNT(*) FROM links").query(Long.class).single();
         assertThat(linksCountAfter).isEqualTo(1);
         assertThat(linkRepository.existsByChatIdAndUrl(anotherChatId, TEST_URL)).isTrue();
     }
@@ -201,14 +200,15 @@ public abstract class LinkRepositoryTest extends IntegrationTestBase {
 
         linkRepository.updateTimestamps(linkId, newLastCheck, newLastUpdate);
         flushIfNeeded();
-        
-        var timestamps = jdbcClient.sql("SELECT last_checked_at, last_updated_at FROM links WHERE id = ?")
-                                   .param(linkId)
-                                   .query((rs, rowNum) -> new LocalDateTime[]{
-                                           rs.getTimestamp("last_checked_at").toLocalDateTime(),
-                                           rs.getTimestamp("last_updated_at").toLocalDateTime()
-                                   })
-                                   .single();
+
+        var timestamps = jdbcClient
+                .sql("SELECT last_checked_at, last_updated_at FROM links WHERE id = ?")
+                .param(linkId)
+                .query((rs, rowNum) -> new LocalDateTime[] {
+                    rs.getTimestamp("last_checked_at").toLocalDateTime(),
+                    rs.getTimestamp("last_updated_at").toLocalDateTime()
+                })
+                .single();
         LocalDateTime actualLastCheck = timestamps[0];
         LocalDateTime actualLastUpdate = timestamps[1];
 
@@ -221,17 +221,18 @@ public abstract class LinkRepositoryTest extends IntegrationTestBase {
         Long linkId = insertLinkWithTime(TEST_URL, null, null);
         LocalDateTime newLastCheck = now().truncatedTo(MILLIS);
         LocalDateTime newLastUpdate = now().minusMinutes(5).truncatedTo(MILLIS);
-        
+
         linkRepository.updateTimestamps(linkId, newLastCheck, newLastUpdate);
         flushIfNeeded();
 
-        var timestamps = jdbcClient.sql("SELECT last_checked_at, last_updated_at FROM links WHERE id = ?")
-                                   .param(linkId)
-                                   .query((rs, rowNum) -> new LocalDateTime[]{
-                                           rs.getTimestamp("last_checked_at").toLocalDateTime(),
-                                           rs.getTimestamp("last_updated_at").toLocalDateTime()
-                                   })
-                                   .single();
+        var timestamps = jdbcClient
+                .sql("SELECT last_checked_at, last_updated_at FROM links WHERE id = ?")
+                .param(linkId)
+                .query((rs, rowNum) -> new LocalDateTime[] {
+                    rs.getTimestamp("last_checked_at").toLocalDateTime(),
+                    rs.getTimestamp("last_updated_at").toLocalDateTime()
+                })
+                .single();
         LocalDateTime actualLastCheck = timestamps[0];
         LocalDateTime actualLastUpdate = timestamps[1];
 
@@ -258,10 +259,11 @@ public abstract class LinkRepositoryTest extends IntegrationTestBase {
         linkRepository.addLinkToChat(CHAT_ID, link1);
         linkRepository.addLinkToChat(chatId2, link1);
 
-        Long commonLinkId = jdbcClient.sql("SELECT id FROM links WHERE url = ?")
-                                      .param("https://common-link.com")
-                                      .query(Long.class)
-                                      .single();
+        Long commonLinkId = jdbcClient
+                .sql("SELECT id FROM links WHERE url = ?")
+                .param("https://common-link.com")
+                .query(Long.class)
+                .single();
 
         List<Long> chatIds = linkRepository.findChatIdsByLinkId(commonLinkId);
 

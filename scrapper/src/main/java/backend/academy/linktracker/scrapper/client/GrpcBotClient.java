@@ -1,15 +1,16 @@
 package backend.academy.linktracker.scrapper.client;
 
+import static backend.academy.linktracker.grpc.BotServiceGrpc.newBlockingStub;
+
 import backend.academy.linktracker.grpc.BotServiceGrpc.BotServiceBlockingStub;
 import backend.academy.linktracker.grpc.LinkUpdate;
 import backend.academy.linktracker.scrapper.exception.InvalidRequestParametersException;
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
+import java.util.function.Supplier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.grpc.client.GrpcChannelFactory;
 import org.springframework.stereotype.Service;
-import java.util.function.Supplier;
-import static backend.academy.linktracker.grpc.BotServiceGrpc.newBlockingStub;
 
 @Service
 @ConditionalOnProperty(prefix = "app.bot", name = "client-type", havingValue = "grpc")

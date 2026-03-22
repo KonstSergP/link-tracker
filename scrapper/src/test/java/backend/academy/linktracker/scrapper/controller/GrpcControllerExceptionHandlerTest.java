@@ -1,5 +1,8 @@
 package backend.academy.linktracker.scrapper.controller;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+
 import backend.academy.linktracker.grpc.ApiErrorResponse;
 import backend.academy.linktracker.scrapper.exception.ChatAlreadyExistsException;
 import backend.academy.linktracker.scrapper.exception.ChatNotExistException;
@@ -7,9 +10,6 @@ import backend.academy.linktracker.scrapper.exception.InvalidRequestParametersEx
 import io.grpc.Status;
 import io.grpc.StatusException;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 class GrpcControllerExceptionHandlerTest {
 

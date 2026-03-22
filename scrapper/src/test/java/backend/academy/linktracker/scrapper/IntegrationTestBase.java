@@ -1,5 +1,8 @@
 package backend.academy.linktracker.scrapper;
 
+import java.io.File;
+import java.sql.Connection;
+import javax.sql.DataSource;
 import liquibase.Contexts;
 import liquibase.LabelExpression;
 import liquibase.Liquibase;
@@ -12,9 +15,6 @@ import org.springframework.boot.testcontainers.service.connection.ServiceConnect
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.testcontainers.postgresql.PostgreSQLContainer;
-import javax.sql.DataSource;
-import java.io.File;
-import java.sql.Connection;
 
 @SpringBootTest
 public class IntegrationTestBase {
