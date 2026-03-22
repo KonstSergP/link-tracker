@@ -1,4 +1,4 @@
-package backend.academy.linktracker.bot;
+package backend.academy.linktracker.bot.handler;
 
 import static backend.academy.linktracker.bot.model.UserState.WAITING_FOR_TAGS;
 import static backend.academy.linktracker.bot.model.UserState.WAITING_FOR_URL;
@@ -18,7 +18,6 @@ import backend.academy.linktracker.bot.dto.BotResponse;
 import backend.academy.linktracker.bot.exception.ChatNotExistException;
 import backend.academy.linktracker.bot.exception.InvalidRequestParametersException;
 import backend.academy.linktracker.bot.exception.LinkAlreadyExistsException;
-import backend.academy.linktracker.bot.handler.TrackCommandHandler;
 import backend.academy.linktracker.bot.model.Link;
 import backend.academy.linktracker.bot.model.Session;
 import backend.academy.linktracker.bot.model.UserState;

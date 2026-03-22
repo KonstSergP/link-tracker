@@ -1,4 +1,4 @@
-package backend.academy.linktracker.bot;
+package backend.academy.linktracker.bot.handler;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.doThrow;
@@ -9,9 +9,6 @@ import static org.mockito.Mockito.verify;
 import backend.academy.linktracker.bot.client.ScrapperClient;
 import backend.academy.linktracker.bot.dto.BotResponse;
 import backend.academy.linktracker.bot.exception.ChatAlreadyExistsException;
-import backend.academy.linktracker.bot.handler.HelpCommandHandler;
-import backend.academy.linktracker.bot.handler.StartCommandHandler;
-import backend.academy.linktracker.bot.handler.UnknownCommandHandler;
 import com.pengrad.telegrambot.model.Update;
 import com.pengrad.telegrambot.utility.BotUtils;
 import java.util.List;

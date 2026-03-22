@@ -1,4 +1,4 @@
-package backend.academy.linktracker.bot;
+package backend.academy.linktracker.bot.handler;
 
 import static backend.academy.linktracker.bot.model.UserState.WAITING_FOR_TAGS;
 import static backend.academy.linktracker.bot.model.UserState.WAITING_FOR_UNTRACK_URL;
@@ -10,11 +10,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import backend.academy.linktracker.bot.dto.BotResponse;
-import backend.academy.linktracker.bot.handler.CommandHandler;
-import backend.academy.linktracker.bot.handler.StateHandler;
-import backend.academy.linktracker.bot.handler.TrackCommandHandler;
-import backend.academy.linktracker.bot.handler.UnknownCommandHandler;
-import backend.academy.linktracker.bot.handler.UntrackCommandHandler;
 import backend.academy.linktracker.bot.model.Session;
 import backend.academy.linktracker.bot.repository.SessionRepository;
 import com.pengrad.telegrambot.model.Chat;
