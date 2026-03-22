@@ -27,7 +27,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 
 @WebMvcTest(HttpUpdatesController.class)
-class HttpUpdatesTest {
+class HttpUpdatesControllerTest {
 
     @Autowired
     private MockMvc mockMvc;

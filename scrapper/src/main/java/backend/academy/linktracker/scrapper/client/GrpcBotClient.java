@@ -1,26 +1,19 @@
 package backend.academy.linktracker.scrapper.client;
 
-import static backend.academy.linktracker.grpc.BotServiceGrpc.newBlockingStub;
-import static io.grpc.protobuf.ProtoUtils.keyForProto;
-
-import backend.academy.linktracker.grpc.ApiErrorResponse;
 import backend.academy.linktracker.grpc.BotServiceGrpc.BotServiceBlockingStub;
 import backend.academy.linktracker.grpc.LinkUpdate;
 import backend.academy.linktracker.scrapper.exception.InvalidRequestParametersException;
-import io.grpc.Metadata;
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
-import java.util.function.Supplier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.grpc.client.GrpcChannelFactory;
 import org.springframework.stereotype.Service;
+import java.util.function.Supplier;
+import static backend.academy.linktracker.grpc.BotServiceGrpc.newBlockingStub;
 
 @Service
 @ConditionalOnProperty(prefix = "app.bot", name = "client-type", havingValue = "grpc")
 public class GrpcBotClient implements BotClient {
-
-    public static final Metadata.Key<ApiErrorResponse> ERROR_DETAILS_KEY =
-            keyForProto(ApiErrorResponse.getDefaultInstance());
 
     private final BotServiceBlockingStub bot;
 
