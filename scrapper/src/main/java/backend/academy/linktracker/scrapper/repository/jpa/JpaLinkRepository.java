@@ -17,6 +17,8 @@ import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import static java.time.LocalDateTime.now;
@@ -81,11 +83,16 @@ public class JpaLinkRepository implements LinkRepository {
             return Optional.empty();
         }
         LinkChatEntity chatLink = chatLinkOpt.get();
+        LinkEntity linkEntity = chatLink.getLink();
 
         List<String> tags = chatLink.getTags().stream().map(TagEntity::getName).toList();
         Link domainLink = new Link(chatLink.getLink().getUrl(), tags, List.of());
 
         chatLinkRepo.delete(chatLink);
+        chatLinkRepo.flush();
+        if (!chatLinkRepo.existsByLinkId(linkEntity.getId())) {
+            linkRepo.delete(linkEntity);
+        }
 
         return Optional.of(domainLink);
     }
@@ -115,11 +122,16 @@ public class JpaLinkRepository implements LinkRepository {
     }
 
     @Override
-    public void save(TrackedLink link) {
-        Optional<LinkEntity> linkEntity = linkRepo.findById(link.getId());
+    public List<Long> findChatIdsByLinkId(Long linkId) {
+        return chatLinkRepo.findChatIdsByLinkId(linkId);
+    }
+
+    @Override
+    public void updateTimestamps(Long linkId, LocalDateTime lastCheck, LocalDateTime lastUpdate) {
+        Optional<LinkEntity> linkEntity = linkRepo.findById(linkId);
         linkEntity.ifPresent(entity -> {
-            entity.setCheckedAt(link.getLastCheck());
-            entity.setUpdatedAt(link.getLastUpdate());
+            entity.setCheckedAt(lastCheck);
+            entity.setUpdatedAt(lastUpdate);
             linkRepo.save(entity);
         });
     }

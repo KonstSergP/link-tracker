@@ -2,6 +2,8 @@ package backend.academy.linktracker.scrapper.repository;
 
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.TrackedLink;
+
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -17,5 +19,7 @@ public interface LinkRepository {
 
     List<TrackedLink> findAllOutdatedLinks(long intervalMillis, int limit);
 
-    void save(TrackedLink link);
+    List<Long> findChatIdsByLinkId(Long linkId);
+
+    void updateTimestamps(Long linkId, LocalDateTime lastCheck, LocalDateTime lastUpdate);
 }

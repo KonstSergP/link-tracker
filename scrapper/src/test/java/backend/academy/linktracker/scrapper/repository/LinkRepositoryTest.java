@@ -136,6 +136,32 @@ public abstract class LinkRepositoryTest extends IntegrationTestBase {
     }
 
     @Test
+    void removeByChatIdAndUrl_shouldRemoveOrphanedLinkFromLinksTable() {
+        linkRepository.addLinkToChat(CHAT_ID, new Link(TEST_URL, List.of(), List.of()));
+        
+        linkRepository.removeByChatIdAndUrl(CHAT_ID, TEST_URL);
+        flushIfNeeded();
+
+        long linksCountAfter = jdbcClient.sql("SELECT COUNT(*) FROM links").query(Long.class).single();
+        assertThat(linksCountAfter).isZero();
+    }
+
+    @Test
+    void removeByChatIdAndUrl_shouldNotRemoveLinkIfOtherSubscriptionsExist() {
+        Long anotherChatId = 2L;
+        chatRepository.registerChat(anotherChatId);
+        linkRepository.addLinkToChat(CHAT_ID, new Link(TEST_URL, List.of(), List.of()));
+        linkRepository.addLinkToChat(anotherChatId, new Link(TEST_URL, List.of(), List.of()));
+
+        linkRepository.removeByChatIdAndUrl(CHAT_ID, TEST_URL);
+        flushIfNeeded();
+
+        long linksCountAfter = jdbcClient.sql("SELECT COUNT(*) FROM links").query(Long.class).single();
+        assertThat(linksCountAfter).isEqualTo(1);
+        assertThat(linkRepository.existsByChatIdAndUrl(anotherChatId, TEST_URL)).isTrue();
+    }
+
+    @Test
     void getLinksByChatId_shouldReturnPaginatedLinks() {
         for (int i = 1; i <= 5; i++) {
             linkRepository.addLinkToChat(CHAT_ID, new Link("https://example.com/" + i, List.of("tag" + i), List.of()));
@@ -162,29 +188,55 @@ public abstract class LinkRepositoryTest extends IntegrationTestBase {
         List<TrackedLink> outdated = linkRepository.findAllOutdatedLinks(interval, 10);
 
         assertThat(outdated).hasSize(2);
-        assertThat(outdated.stream().map(TrackedLink::getId)).containsExactlyInAnyOrder(linkId1, linkId3);
+        assertThat(outdated.stream().map(TrackedLink::id)).containsExactlyInAnyOrder(linkId1, linkId3);
     }
 
     @Test
-    void save_shouldUpdateLink() {
-        Long linkId = insertLinkWithTime(TEST_URL, now().minusDays(1), now().minusDays(1));
-        TrackedLink trackedLink = new TrackedLink(linkId, TEST_URL, now(), now());
+    void updateTimestamps_shouldUpdateBothLastCheckAndLastUpdate() {
+        LocalDateTime initialTime = now().minusDays(1);
+        Long linkId = insertLinkWithTime(TEST_URL, initialTime, initialTime);
 
-        linkRepository.save(trackedLink);
+        LocalDateTime newLastCheck = now().truncatedTo(MILLIS);
+        LocalDateTime newLastUpdate = now().minusHours(1).truncatedTo(MILLIS);
+
+        linkRepository.updateTimestamps(linkId, newLastCheck, newLastUpdate);
+        flushIfNeeded();
+        
+        var timestamps = jdbcClient.sql("SELECT last_checked_at, last_updated_at FROM links WHERE id = ?")
+                                   .param(linkId)
+                                   .query((rs, rowNum) -> new LocalDateTime[]{
+                                           rs.getTimestamp("last_checked_at").toLocalDateTime(),
+                                           rs.getTimestamp("last_updated_at").toLocalDateTime()
+                                   })
+                                   .single();
+        LocalDateTime actualLastCheck = timestamps[0];
+        LocalDateTime actualLastUpdate = timestamps[1];
+
+        assertThat(actualLastCheck).isEqualTo(newLastCheck);
+        assertThat(actualLastUpdate).isEqualTo(newLastUpdate);
+    }
+
+    @Test
+    void updateTimestamps_shouldHandleNullInitialValues() {
+        Long linkId = insertLinkWithTime(TEST_URL, null, null);
+        LocalDateTime newLastCheck = now().truncatedTo(MILLIS);
+        LocalDateTime newLastUpdate = now().minusMinutes(5).truncatedTo(MILLIS);
+        
+        linkRepository.updateTimestamps(linkId, newLastCheck, newLastUpdate);
         flushIfNeeded();
 
-        LocalDateTime lastChecked = jdbcClient
-                .sql("SELECT last_checked_at FROM links WHERE id = ?")
-                .param(linkId)
-                .query(LocalDateTime.class)
-                .single();
-        LocalDateTime lastUpdated = jdbcClient
-                .sql("SELECT last_updated_at FROM links WHERE id = ?")
-                .param(linkId)
-                .query(LocalDateTime.class)
-                .single();
-        assertThat(lastChecked).isNotNull();
-        assertThat(lastUpdated).isCloseTo(trackedLink.getLastUpdate(), new TemporalUnitWithinOffset(1, MILLIS));
+        var timestamps = jdbcClient.sql("SELECT last_checked_at, last_updated_at FROM links WHERE id = ?")
+                                   .param(linkId)
+                                   .query((rs, rowNum) -> new LocalDateTime[]{
+                                           rs.getTimestamp("last_checked_at").toLocalDateTime(),
+                                           rs.getTimestamp("last_updated_at").toLocalDateTime()
+                                   })
+                                   .single();
+        LocalDateTime actualLastCheck = timestamps[0];
+        LocalDateTime actualLastUpdate = timestamps[1];
+
+        assertThat(actualLastCheck).isEqualTo(newLastCheck);
+        assertThat(actualLastUpdate).isEqualTo(newLastUpdate);
     }
 
     private Long insertLinkWithTime(String url, LocalDateTime lastChecked, LocalDateTime lastUpdated) {
@@ -196,5 +248,32 @@ public abstract class LinkRepositoryTest extends IntegrationTestBase {
                 .param(lastUpdated)
                 .query(Long.class)
                 .single();
+    }
+
+    @Test
+    void findChatIdsByLinkId_shouldReturnCorrectChatIds() {
+        Long chatId2 = 3L;
+        chatRepository.registerChat(chatId2);
+        Link link1 = new Link("https://common-link.com", List.of(), List.of());
+        linkRepository.addLinkToChat(CHAT_ID, link1);
+        linkRepository.addLinkToChat(chatId2, link1);
+
+        Long commonLinkId = jdbcClient.sql("SELECT id FROM links WHERE url = ?")
+                                      .param("https://common-link.com")
+                                      .query(Long.class)
+                                      .single();
+
+        List<Long> chatIds = linkRepository.findChatIdsByLinkId(commonLinkId);
+
+        assertThat(chatIds).hasSize(2).containsExactlyInAnyOrder(CHAT_ID, chatId2);
+    }
+
+    @Test
+    void findChatIdsByLinkId_shouldReturnEmptyListForUnusedLink() {
+        Long unusedLinkId = insertLinkWithTime("https://unused.com", null, null);
+
+        List<Long> chatIds = linkRepository.findChatIdsByLinkId(unusedLinkId);
+
+        assertThat(chatIds).isEmpty();
     }
 }

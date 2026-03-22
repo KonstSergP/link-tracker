@@ -13,6 +13,5 @@ public class JpaLinkRepositoryTest extends LinkRepositoryTest {
     @Override
     protected void flushIfNeeded() {
         entityManager.flush();
-        entityManager.clear();
     }
 }

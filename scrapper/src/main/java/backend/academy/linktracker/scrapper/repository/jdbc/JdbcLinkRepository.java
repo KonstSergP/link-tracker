@@ -11,8 +11,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDateTime;
+import java.util.AbstractMap.SimpleEntry;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Repository
@@ -76,9 +79,9 @@ public class JdbcLinkRepository implements LinkRepository {
     @Override
     @Transactional
     public Optional<Link> removeByChatIdAndUrl(Long chatId, String url) {
-        Optional<Link> linkToDelete = jdbcClient
+        Optional<Map.Entry<Long, Link>> linkDataOpt = jdbcClient
                 .sql("""
-                        SELECT l.url, array_agg(t.name) as tags
+                        SELECT l.id as link_id, l.url, array_agg(t.name) as tags
                         FROM links l
                         JOIN link_chat lc ON l.id = lc.link_id
                         LEFT JOIN link_tag lt ON lc.id = lt.link_chat_id
@@ -88,19 +91,37 @@ public class JdbcLinkRepository implements LinkRepository {
                     """)
                 .param(chatId)
                 .param(url)
-                .query((rs, _) -> mapRowToLink(rs))
+                .query((rs, _) -> {
+                    Long linkId = rs.getLong("link_id");
+                    Link link = mapRowToLink(rs);
+                    return (Map.Entry<Long, Link>) new SimpleEntry<>(linkId, link);
+                })
                 .optional();
 
-        if (linkToDelete.isEmpty()) {
+        if (linkDataOpt.isEmpty()) {
             return Optional.empty();
         }
 
-        jdbcClient.sql("""
-                DELETE FROM link_chat lc
-                USING links l
-                WHERE lc.link_id = l.id AND lc.chat_id = ? AND l.url = ?
-            """).param(chatId).param(url).update();
-        return linkToDelete;
+        Long linkId = linkDataOpt.get().getKey();
+        Link linkToDelete = linkDataOpt.get().getValue();
+
+        jdbcClient
+                .sql("DELETE FROM link_chat WHERE chat_id = ? AND link_id = ?")
+                .param(chatId)
+                .param(linkId)
+                .update();
+
+        Integer remain = jdbcClient
+                .sql("SELECT count(*) FROM link_chat WHERE link_id = ?")
+                .param(linkId)
+                .query(Integer.class)
+                .single();
+
+        if (remain == 0) {
+            jdbcClient.sql("DELETE FROM links WHERE id = ?").param(linkId).update();
+        }
+
+        return Optional.of(linkToDelete);
     }
 
     @Override
@@ -136,11 +157,21 @@ public class JdbcLinkRepository implements LinkRepository {
     }
 
     @Override
-    public void save(TrackedLink link) {
+    public List<Long> findChatIdsByLinkId(Long linkId) {
+        return jdbcClient
+                .sql("SELECT chat_id FROM link_chat WHERE link_id = ?")
+                .param(linkId)
+                .query(Long.class)
+                .list();
+    }
+
+    @Override
+    public void updateTimestamps(Long linkId, LocalDateTime lastCheck, LocalDateTime lastUpdate) {
         jdbcClient
-                .sql("UPDATE links SET last_checked_at = now(), last_updated_at = ? WHERE id = ?")
-                .param(link.getLastUpdate())
-                .param(link.getId())
+                .sql("UPDATE links SET last_checked_at = ?, last_updated_at = ? WHERE id = ?")
+                .param(lastCheck)
+                .param(lastUpdate)
+                .param(linkId)
                 .update();
     }
 

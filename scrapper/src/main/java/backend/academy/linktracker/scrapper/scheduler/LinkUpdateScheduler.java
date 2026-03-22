@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static java.time.LocalDateTime.now;
@@ -38,32 +39,38 @@ public class LinkUpdateScheduler {
 
         for (var link : linksToCheck) {
             try {
-                var gh = urlParser.parseGitHubUrl(link.getUrl());
+                LocalDateTime newUpdateTime = null;
+                String description = null;
+                
+                var gh = urlParser.parseGitHubUrl(link.url());
                 if (gh != null) {
                     var response = gitHubClient.fetchRepository(gh.owner(), gh.repo());
-                    if (response != null && response.updatedAt().isAfter(link.getLastUpdate())) {
-                        link.setLastUpdate(response.updatedAt());
-                        String description = "В репозитории " + gh.owner() + "/" + gh.repo() + " произошло обновление!";
-                        botClient.sendUpdate(
-                                new LinkUpdate(link.getId(), link.getUrl(), description, link.getChatIds()));
+                    if (response != null && response.updatedAt().isAfter(link.lastUpdate())) {
+                        newUpdateTime = response.updatedAt();
+                        description = "В репозитории " + gh.owner() + "/" + gh.repo() + " произошло обновление!";
                     }
                 } else {
-                    var st = urlParser.parseStackOverflowUrl(link.getUrl());
+                    var st = urlParser.parseStackOverflowUrl(link.url());
                     if (st != null) {
                         var response = stackOverflowClient.fetchQuestion(st.questionId());
-                        if (response != null && response.lastActivityDate().isAfter(link.getLastUpdate())) {
-                            link.setLastUpdate(response.lastActivityDate());
-                            String description = "В вопросе на StackOverflow появилась новая активность!";
-                            botClient.sendUpdate(
-                                    new LinkUpdate(link.getId(), link.getUrl(), description, link.getChatIds()));
+                        if (response != null && response.lastActivityDate().isAfter(link.lastUpdate())) {
+                            newUpdateTime = response.lastActivityDate();
+                            description = "В вопросе на StackOverflow появилась новая активность!";
                         }
                     }
                 }
+
+                if (newUpdateTime != null) {
+                    List<Long> chatIds = linkRepository.findChatIdsByLinkId(link.id());
+                    if (!chatIds.isEmpty()) {
+                        botClient.sendUpdate(new LinkUpdate(link.id(), link.url(), description, chatIds));
+                    }
+                    linkRepository.updateTimestamps(link.id(), now(), newUpdateTime);
+                } else {
+                    linkRepository.updateTimestamps(link.id(), now(), link.lastUpdate());
+                }
             } catch (Exception e) {
-                log.warn("Ошибка при проверке обновлений для ссылки {}: {}", link.getUrl(), e.getMessage());
-            } finally {
-                link.setLastCheck(now());
-                linkRepository.save(link);
+                log.warn("Ошибка при проверке обновлений для ссылки {}: {}", link.url(), e.getMessage());
             }
         }
     }

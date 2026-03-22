@@ -1,8 +1,7 @@
-package backend.academy.linktracker.scrapper;
+package backend.academy.linktracker.scrapper.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import backend.academy.linktracker.scrapper.controller.HttpControllerExceptionHandler;
 import backend.academy.linktracker.scrapper.dto.ApiErrorResponse;
 import backend.academy.linktracker.scrapper.exception.ChatAlreadyExistsException;
 import backend.academy.linktracker.scrapper.exception.ChatNotExistException;

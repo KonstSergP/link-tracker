@@ -57,8 +57,9 @@ class LinkUpdateSchedulerTest {
     void shouldUpdateGitHubLinkWhenNewCommitArrives() {
         TrackedLink ghLink = new TrackedLink(1L, "https://github.com/user/repo", oldTime, oldTime);
         when(linkRepository.findAllOutdatedLinks(5000L, 100)).thenReturn(List.of(ghLink));
-        when(urlParser.parseGitHubUrl(ghLink.getUrl())).thenReturn(new UrlParser.GitHubRepoInfo("user", "repo"));
+        when(urlParser.parseGitHubUrl(ghLink.url())).thenReturn(new UrlParser.GitHubRepoInfo("user", "repo"));
         when(gitHubClient.fetchRepository("user", "repo")).thenReturn(new GitHubRepositoryResponse(newTime));
+        when(linkRepository.findChatIdsByLinkId(1L)).thenReturn(List.of(123L));
 
         scheduler.updateLinks();
 
@@ -68,22 +69,20 @@ class LinkUpdateSchedulerTest {
         LinkUpdate sentUpdate = updateCaptor.getValue();
         assertThat(sentUpdate.id()).isEqualTo(1L);
         assertThat(sentUpdate.description()).contains("произошло обновление");
-
-        assertThat(ghLink.getLastUpdate()).isEqualTo(newTime);
-        verify(linkRepository, times(1)).save(ghLink);
+        verify(linkRepository, times(1)).updateTimestamps(eq(ghLink.id()), any(), eq(newTime));
     }
 
     @Test
     void shouldNotSendUpdateWhenGitHubLinkHasNoChanges() {
         TrackedLink ghLink = new TrackedLink(1L, "https://github.com/user/repo", newTime, oldTime);
         when(linkRepository.findAllOutdatedLinks(5000L, 100)).thenReturn(List.of(ghLink));
-        when(urlParser.parseGitHubUrl(ghLink.getUrl())).thenReturn(new UrlParser.GitHubRepoInfo("user", "repo"));
+        when(urlParser.parseGitHubUrl(ghLink.url())).thenReturn(new UrlParser.GitHubRepoInfo("user", "repo"));
         when(gitHubClient.fetchRepository("user", "repo")).thenReturn(new GitHubRepositoryResponse(newTime));
 
         scheduler.updateLinks();
 
         verify(botClient, never()).sendUpdate(any());
-        verify(linkRepository, times(1)).save(ghLink);
+        verify(linkRepository, times(1)).updateTimestamps(eq(ghLink.id()), any(), eq(newTime));
     }
 
     @Test
@@ -92,14 +91,14 @@ class LinkUpdateSchedulerTest {
         TrackedLink goodLink = new TrackedLink(2L, "https://github.com/user/repo", oldTime, oldTime);
         when(linkRepository.findAllOutdatedLinks(anyLong(), anyInt())).thenReturn(List.of(badLink, goodLink));
         when(urlParser.parseGitHubUrl("bad-url")).thenThrow(new RuntimeException("Bad URL"));
+        when(linkRepository.findChatIdsByLinkId(2L)).thenReturn(List.of(123L));
 
-        when(urlParser.parseGitHubUrl(goodLink.getUrl())).thenReturn(new UrlParser.GitHubRepoInfo("user", "repo"));
+        when(urlParser.parseGitHubUrl(goodLink.url())).thenReturn(new UrlParser.GitHubRepoInfo("user", "repo"));
         when(gitHubClient.fetchRepository("user", "repo")).thenReturn(new GitHubRepositoryResponse(newTime));
 
         scheduler.updateLinks();
 
         verify(botClient, times(1)).sendUpdate(any());
-        verify(linkRepository, times(1)).save(badLink);
-        verify(linkRepository, times(1)).save(goodLink);
+        verify(linkRepository, times(1)).updateTimestamps(eq(goodLink.id()), any(), eq(newTime));
     }
 }
