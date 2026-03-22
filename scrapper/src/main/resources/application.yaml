@@ -32,4 +32,4 @@ app:
     scheduler:
         interval: 15000
     database:
-        access-type: jdbc
+        access-type: orm

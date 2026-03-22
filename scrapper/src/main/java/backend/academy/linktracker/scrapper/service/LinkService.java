@@ -1,18 +1,16 @@
 package backend.academy.linktracker.scrapper.service;
 
+import static java.time.LocalDateTime.now;
+
 import backend.academy.linktracker.scrapper.exception.ChatNotExistException;
 import backend.academy.linktracker.scrapper.exception.LinkAlreadyExistsException;
 import backend.academy.linktracker.scrapper.exception.LinkNotExistException;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.repository.ChatRepository;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
-
-import java.time.LocalDateTime;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
-import static java.time.LocalDateTime.now;
 
 @Service
 @RequiredArgsConstructor

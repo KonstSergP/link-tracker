@@ -31,14 +31,17 @@ public class BotUpdatesListener implements UpdatesListener {
             } else {
                 chatId = update.message().chat().id();
             }
+            try {
+                var response = stateHandler.handle(update);
 
-            var response = stateHandler.handle(update);
-
-            var msg = new SendMessage(chatId, response.text());
-            if (response.keyboard() != null) {
-                msg.replyMarkup(response.keyboard());
+                var msg = new SendMessage(chatId, response.text());
+                if (response.keyboard() != null) {
+                    msg.replyMarkup(response.keyboard());
+                }
+                bot.execute(msg);
+            } catch (Exception e) {
+                bot.execute(new SendMessage(chatId, "Произошла внутренняя ошибка. Попробуйте позже."));
             }
-            bot.execute(msg);
         }
         return CONFIRMED_UPDATES_ALL;
     }
