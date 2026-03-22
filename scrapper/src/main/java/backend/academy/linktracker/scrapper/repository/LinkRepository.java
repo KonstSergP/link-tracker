@@ -8,7 +8,7 @@ import java.util.Optional;
 
 public interface LinkRepository {
 
-    void addLinkToChat(Long chatId, Link link);
+    void addLinkToChat(Long chatId, Link link, LocalDateTime check, LocalDateTime update);
 
     boolean existsByChatIdAndUrl(Long chatId, String url);
 

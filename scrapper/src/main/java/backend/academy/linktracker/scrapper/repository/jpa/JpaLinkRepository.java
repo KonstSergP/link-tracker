@@ -36,12 +36,14 @@ public class JpaLinkRepository implements LinkRepository {
 
     @Override
     @Transactional
-    public void addLinkToChat(Long chatId, Link link) {
+    public void addLinkToChat(Long chatId, Link link, LocalDateTime check, LocalDateTime update) {
         ChatEntity chat = chatRepo.getReferenceById(chatId);
 
         LinkEntity linkEntity = linkRepo.findByUrl(link.url()).orElseGet(() -> {
             LinkEntity newLink = new LinkEntity();
             newLink.setUrl(link.url());
+            newLink.setCheckedAt(check);
+            newLink.setUpdatedAt(update);
             return linkRepo.save(newLink);
         });
 

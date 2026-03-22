@@ -26,11 +26,13 @@ public class JdbcLinkRepository implements LinkRepository {
 
     @Override
     @Transactional
-    public void addLinkToChat(Long chatId, Link link) {
+    public void addLinkToChat(Long chatId, Link link, LocalDateTime check, LocalDateTime update) {
         Long linkId = jdbcClient
-                .sql("INSERT INTO links (url) VALUES (?) ON CONFLICT (url) DO UPDATE SET url = EXCLUDED.url"
+                .sql("INSERT INTO links (url, last_checked_at, last_updated_at) VALUES (?, ?, ?) ON CONFLICT (url) DO UPDATE SET url = EXCLUDED.url"
                         + " RETURNING id")
                 .param(link.url())
+                .param(check)
+                .param(update)
                 .query(Long.class)
                 .single();
 

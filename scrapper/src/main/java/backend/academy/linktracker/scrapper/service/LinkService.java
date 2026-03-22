@@ -6,9 +6,13 @@ import backend.academy.linktracker.scrapper.exception.LinkNotExistException;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.repository.ChatRepository;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
+
+import java.time.LocalDateTime;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+
+import static java.time.LocalDateTime.now;
 
 @Service
 @RequiredArgsConstructor
@@ -28,7 +32,7 @@ public class LinkService {
             throw new LinkAlreadyExistsException();
         }
 
-        linkRepository.addLinkToChat(chatId, linkToAdd);
+        linkRepository.addLinkToChat(chatId, linkToAdd, now(), now());
 
         return linkToAdd;
     }

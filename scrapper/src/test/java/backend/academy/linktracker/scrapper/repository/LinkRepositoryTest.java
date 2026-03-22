@@ -1,20 +1,21 @@
 package backend.academy.linktracker.scrapper.repository;
 
-import static java.time.LocalDateTime.now;
-import static java.time.temporal.ChronoUnit.MILLIS;
-import static org.assertj.core.api.Assertions.assertThat;
-
 import backend.academy.linktracker.scrapper.IntegrationTestBase;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.TrackedLink;
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+import static java.time.LocalDateTime.now;
+import static java.time.temporal.ChronoUnit.MILLIS;
+import static org.assertj.core.api.Assertions.assertThat;
 
 @Transactional
 public abstract class LinkRepositoryTest extends IntegrationTestBase {
@@ -42,7 +43,7 @@ public abstract class LinkRepositoryTest extends IntegrationTestBase {
     void shouldSaveAndRetrieveLink() {
         Link linkToSave = new Link(TEST_URL, List.of("java"), List.of());
 
-        linkRepository.addLinkToChat(CHAT_ID, linkToSave);
+        linkRepository.addLinkToChat(CHAT_ID, linkToSave, now(), now());
         List<Link> savedLinks = linkRepository.getLinksByChatId(CHAT_ID, 10, 0);
 
         assertThat(savedLinks).hasSize(1);
@@ -53,7 +54,7 @@ public abstract class LinkRepositoryTest extends IntegrationTestBase {
     @Test
     void shouldDeleteLink() {
         Link linkToSave = new Link(TEST_URL, List.of(), List.of());
-        linkRepository.addLinkToChat(CHAT_ID, linkToSave);
+        linkRepository.addLinkToChat(CHAT_ID, linkToSave, now(), now());
 
         Optional<Link> deletedLink = linkRepository.removeByChatIdAndUrl(CHAT_ID, TEST_URL);
 
@@ -65,7 +66,7 @@ public abstract class LinkRepositoryTest extends IntegrationTestBase {
     void addLinkToChat_shouldAddLinkWithTags() {
         Link link = new Link("https://github.com", List.of("java", "open-source"), List.of());
 
-        linkRepository.addLinkToChat(CHAT_ID, link);
+        linkRepository.addLinkToChat(CHAT_ID, link, now(), now());
         List<Link> links = linkRepository.getLinksByChatId(CHAT_ID, 10, 0);
 
         assertThat(linkRepository.existsByChatIdAndUrl(CHAT_ID, "https://github.com"))
@@ -79,7 +80,7 @@ public abstract class LinkRepositoryTest extends IntegrationTestBase {
     void addLinkToChat_shouldAddLinkWithoutTags() {
         Link link = new Link("https://stackoverflow.com", List.of(), List.of());
 
-        linkRepository.addLinkToChat(CHAT_ID, link);
+        linkRepository.addLinkToChat(CHAT_ID, link, now(), now());
         List<Link> links = linkRepository.getLinksByChatId(CHAT_ID, 10, 0);
 
         assertThat(linkRepository.existsByChatIdAndUrl(CHAT_ID, "https://stackoverflow.com"))
@@ -94,8 +95,8 @@ public abstract class LinkRepositoryTest extends IntegrationTestBase {
         chatRepository.registerChat(chatId);
         Link link = new Link("https://example.com", List.of("tag1"), List.of());
 
-        linkRepository.addLinkToChat(chatId, link);
-        linkRepository.addLinkToChat(chatId, link);
+        linkRepository.addLinkToChat(chatId, link, now(), now());
+        linkRepository.addLinkToChat(chatId, link, now(), now());
 
         Integer count = jdbcClient
                 .sql("SELECT COUNT(*) FROM link_chat WHERE chat_id = ?")
@@ -107,7 +108,7 @@ public abstract class LinkRepositoryTest extends IntegrationTestBase {
 
     @Test
     void existsByChatIdAndUrl_shouldReturnTrueForExisting() {
-        linkRepository.addLinkToChat(CHAT_ID, new Link(TEST_URL, List.of(), List.of()));
+        linkRepository.addLinkToChat(CHAT_ID, new Link(TEST_URL, List.of(), List.of()), now(), now());
 
         assertThat(linkRepository.existsByChatIdAndUrl(CHAT_ID, TEST_URL)).isTrue();
         assertThat(linkRepository.existsByChatIdAndUrl(CHAT_ID, "https://nonexistent.com"))
@@ -117,7 +118,7 @@ public abstract class LinkRepositoryTest extends IntegrationTestBase {
     @Test
     void removeByChatIdAndUrl_shouldRemoveExistingLink() {
         Link link = new Link(TEST_URL, List.of("git"), List.of());
-        linkRepository.addLinkToChat(CHAT_ID, link);
+        linkRepository.addLinkToChat(CHAT_ID, link, now(), now());
 
         Optional<Link> removed = linkRepository.removeByChatIdAndUrl(CHAT_ID, TEST_URL);
         assertThat(removed).isPresent();
@@ -134,7 +135,7 @@ public abstract class LinkRepositoryTest extends IntegrationTestBase {
 
     @Test
     void removeByChatIdAndUrl_shouldRemoveOrphanedLinkFromLinksTable() {
-        linkRepository.addLinkToChat(CHAT_ID, new Link(TEST_URL, List.of(), List.of()));
+        linkRepository.addLinkToChat(CHAT_ID, new Link(TEST_URL, List.of(), List.of()), now(), now());
 
         linkRepository.removeByChatIdAndUrl(CHAT_ID, TEST_URL);
         flushIfNeeded();
@@ -148,8 +149,8 @@ public abstract class LinkRepositoryTest extends IntegrationTestBase {
     void removeByChatIdAndUrl_shouldNotRemoveLinkIfOtherSubscriptionsExist() {
         Long anotherChatId = 2L;
         chatRepository.registerChat(anotherChatId);
-        linkRepository.addLinkToChat(CHAT_ID, new Link(TEST_URL, List.of(), List.of()));
-        linkRepository.addLinkToChat(anotherChatId, new Link(TEST_URL, List.of(), List.of()));
+        linkRepository.addLinkToChat(CHAT_ID, new Link(TEST_URL, List.of(), List.of()), now(), now());
+        linkRepository.addLinkToChat(anotherChatId, new Link(TEST_URL, List.of(), List.of()), now(), now());
 
         linkRepository.removeByChatIdAndUrl(CHAT_ID, TEST_URL);
         flushIfNeeded();
@@ -163,7 +164,8 @@ public abstract class LinkRepositoryTest extends IntegrationTestBase {
     @Test
     void getLinksByChatId_shouldReturnPaginatedLinks() {
         for (int i = 1; i <= 5; i++) {
-            linkRepository.addLinkToChat(CHAT_ID, new Link("https://example.com/" + i, List.of("tag" + i), List.of()));
+            linkRepository.addLinkToChat(
+                    CHAT_ID, new Link("https://example.com/" + i, List.of("tag" + i), List.of()), now(), now());
         }
 
         List<Link> firstPage = linkRepository.getLinksByChatId(CHAT_ID, 2, 0);
@@ -256,8 +258,8 @@ public abstract class LinkRepositoryTest extends IntegrationTestBase {
         Long chatId2 = 3L;
         chatRepository.registerChat(chatId2);
         Link link1 = new Link("https://common-link.com", List.of(), List.of());
-        linkRepository.addLinkToChat(CHAT_ID, link1);
-        linkRepository.addLinkToChat(chatId2, link1);
+        linkRepository.addLinkToChat(CHAT_ID, link1, now(), now());
+        linkRepository.addLinkToChat(chatId2, link1, now(), now());
 
         Long commonLinkId = jdbcClient
                 .sql("SELECT id FROM links WHERE url = ?")
