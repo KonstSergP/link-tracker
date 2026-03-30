@@ -4,7 +4,7 @@ import static java.time.LocalDateTime.now;
 import static java.time.temporal.ChronoUnit.MILLIS;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import backend.academy.linktracker.scrapper.IntegrationTestBase;
+import backend.academy.linktracker.scrapper.integration.IntegrationTestBase;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.TrackedLink;
 import java.time.LocalDateTime;

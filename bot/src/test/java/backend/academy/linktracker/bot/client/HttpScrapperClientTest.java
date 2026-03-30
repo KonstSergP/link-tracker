@@ -20,8 +20,9 @@ import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.CONFLICT;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 
-import backend.academy.linktracker.bot.dto.AddLinkRequest;
-import backend.academy.linktracker.bot.dto.LinkResponse;
+import backend.academy.linktracker.bot.client.http.HttpScrapperClient;
+import backend.academy.linktracker.bot.dto.link.AddLinkRequest;
+import backend.academy.linktracker.bot.dto.link.LinkResponse;
 import backend.academy.linktracker.bot.exception.ChatAlreadyExistsException;
 import backend.academy.linktracker.bot.exception.ChatNotExistException;
 import backend.academy.linktracker.bot.exception.InvalidRequestParametersException;

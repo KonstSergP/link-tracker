@@ -6,10 +6,10 @@ import static java.time.temporal.ChronoUnit.MILLIS;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.TrackedLink;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
-import backend.academy.linktracker.scrapper.repository.jpa.entity.ChatEntity;
-import backend.academy.linktracker.scrapper.repository.jpa.entity.LinkChatEntity;
-import backend.academy.linktracker.scrapper.repository.jpa.entity.LinkEntity;
-import backend.academy.linktracker.scrapper.repository.jpa.entity.TagEntity;
+import backend.academy.linktracker.scrapper.repository.jpa.entity.ChatDbEntity;
+import backend.academy.linktracker.scrapper.repository.jpa.entity.LinkChatDbEntity;
+import backend.academy.linktracker.scrapper.repository.jpa.entity.LinkDbEntity;
+import backend.academy.linktracker.scrapper.repository.jpa.entity.TagDbEntity;
 import backend.academy.linktracker.scrapper.repository.jpa.interfaces.JpaChatInterface;
 import backend.academy.linktracker.scrapper.repository.jpa.interfaces.JpaLinkChatInterface;
 import backend.academy.linktracker.scrapper.repository.jpa.interfaces.JpaLinkInterface;
@@ -37,20 +37,20 @@ public class JpaLinkRepository implements LinkRepository {
     @Override
     @Transactional
     public void addLinkToChat(Long chatId, Link link, LocalDateTime check, LocalDateTime update) {
-        ChatEntity chat = chatRepo.getReferenceById(chatId);
+        ChatDbEntity chat = chatRepo.getReferenceById(chatId);
 
-        LinkEntity linkEntity = linkRepo.findByUrl(link.url()).orElseGet(() -> {
-            LinkEntity newLink = new LinkEntity();
+        LinkDbEntity linkEntity = linkRepo.findByUrl(link.url()).orElseGet(() -> {
+            LinkDbEntity newLink = new LinkDbEntity();
             newLink.setUrl(link.url());
             newLink.setCheckedAt(check);
             newLink.setUpdatedAt(update);
             return linkRepo.save(newLink);
         });
 
-        LinkChatEntity chatLink = chatLinkRepo
+        LinkChatDbEntity chatLink = chatLinkRepo
                 .findByChatIdAndLinkUrl(chatId, link.url())
                 .orElseGet(() -> {
-                    LinkChatEntity newChatLink = new LinkChatEntity();
+                    LinkChatDbEntity newChatLink = new LinkChatDbEntity();
                     newChatLink.setChat(chat);
                     newChatLink.setLink(linkEntity);
                     return newChatLink;
@@ -58,8 +58,8 @@ public class JpaLinkRepository implements LinkRepository {
 
         if (link.tags() != null) {
             for (String tagName : link.tags()) {
-                TagEntity tag = tagRepo.findByName(tagName).orElseGet(() -> {
-                    TagEntity newTag = new TagEntity();
+                TagDbEntity tag = tagRepo.findByName(tagName).orElseGet(() -> {
+                    TagDbEntity newTag = new TagDbEntity();
                     newTag.setName(tagName);
                     return tagRepo.save(newTag);
                 });
@@ -79,15 +79,16 @@ public class JpaLinkRepository implements LinkRepository {
     @Override
     @Transactional
     public Optional<Link> removeByChatIdAndUrl(Long chatId, String url) {
-        Optional<LinkChatEntity> chatLinkOpt = chatLinkRepo.findByChatIdAndLinkUrl(chatId, url);
+        Optional<LinkChatDbEntity> chatLinkOpt = chatLinkRepo.findByChatIdAndLinkUrl(chatId, url);
 
         if (chatLinkOpt.isEmpty()) {
             return Optional.empty();
         }
-        LinkChatEntity chatLink = chatLinkOpt.orElseThrow();
-        LinkEntity linkEntity = chatLink.getLink();
+        LinkChatDbEntity chatLink = chatLinkOpt.orElseThrow();
+        LinkDbEntity linkEntity = chatLink.getLink();
 
-        List<String> tags = chatLink.getTags().stream().map(TagEntity::getName).toList();
+        List<String> tags =
+                chatLink.getTags().stream().map(TagDbEntity::getName).toList();
         Link domainLink = new Link(chatLink.getLink().getUrl(), tags, List.of());
 
         chatLinkRepo.delete(chatLink);
@@ -106,8 +107,9 @@ public class JpaLinkRepository implements LinkRepository {
 
         return chatLinkRepo.findAllByChatId(chatId, pageRequest).stream()
                 .map(chatLink -> {
-                    List<String> tags =
-                            chatLink.getTags().stream().map(TagEntity::getName).toList();
+                    List<String> tags = chatLink.getTags().stream()
+                            .map(TagDbEntity::getName)
+                            .toList();
                     return new Link(chatLink.getLink().getUrl(), tags, List.of());
                 })
                 .toList();
@@ -130,7 +132,7 @@ public class JpaLinkRepository implements LinkRepository {
 
     @Override
     public void updateTimestamps(Long linkId, LocalDateTime lastCheck, LocalDateTime lastUpdate) {
-        Optional<LinkEntity> linkEntity = linkRepo.findById(linkId);
+        Optional<LinkDbEntity> linkEntity = linkRepo.findById(linkId);
         linkEntity.ifPresent(entity -> {
             entity.setCheckedAt(lastCheck);
             entity.setUpdatedAt(lastUpdate);

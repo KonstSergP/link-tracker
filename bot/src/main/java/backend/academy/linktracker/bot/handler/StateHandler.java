@@ -3,7 +3,7 @@ package backend.academy.linktracker.bot.handler;
 import static backend.academy.linktracker.bot.model.UserState.IDLE;
 import static java.util.stream.Collectors.toMap;
 
-import backend.academy.linktracker.bot.dto.BotResponse;
+import backend.academy.linktracker.bot.dto.bot.BotResponse;
 import backend.academy.linktracker.bot.model.Session;
 import backend.academy.linktracker.bot.repository.SessionRepository;
 import com.pengrad.telegrambot.model.Update;

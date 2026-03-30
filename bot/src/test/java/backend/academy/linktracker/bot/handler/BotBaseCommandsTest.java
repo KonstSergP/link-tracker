@@ -7,7 +7,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 import backend.academy.linktracker.bot.client.ScrapperClient;
-import backend.academy.linktracker.bot.dto.BotResponse;
+import backend.academy.linktracker.bot.dto.bot.BotResponse;
 import backend.academy.linktracker.bot.exception.ChatAlreadyExistsException;
 import com.pengrad.telegrambot.model.Update;
 import com.pengrad.telegrambot.utility.BotUtils;

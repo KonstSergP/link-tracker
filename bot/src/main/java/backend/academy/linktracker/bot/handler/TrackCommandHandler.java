@@ -4,7 +4,7 @@ import static backend.academy.linktracker.bot.model.UserState.WAITING_FOR_TAGS;
 import static backend.academy.linktracker.bot.model.UserState.WAITING_FOR_URL;
 
 import backend.academy.linktracker.bot.client.ScrapperClient;
-import backend.academy.linktracker.bot.dto.BotResponse;
+import backend.academy.linktracker.bot.dto.bot.BotResponse;
 import backend.academy.linktracker.bot.exception.ChatNotExistException;
 import backend.academy.linktracker.bot.exception.InvalidRequestParametersException;
 import backend.academy.linktracker.bot.exception.LinkAlreadyExistsException;

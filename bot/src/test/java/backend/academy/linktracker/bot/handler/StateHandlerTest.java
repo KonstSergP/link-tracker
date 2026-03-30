@@ -9,7 +9,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import backend.academy.linktracker.bot.dto.BotResponse;
+import backend.academy.linktracker.bot.dto.bot.BotResponse;
 import backend.academy.linktracker.bot.model.Session;
 import backend.academy.linktracker.bot.repository.SessionRepository;
 import com.pengrad.telegrambot.model.Chat;

@@ -2,7 +2,7 @@ package backend.academy.linktracker.bot.handler;
 
 import static java.util.stream.Collectors.joining;
 
-import backend.academy.linktracker.bot.dto.BotResponse;
+import backend.academy.linktracker.bot.dto.bot.BotResponse;
 import com.pengrad.telegrambot.model.Update;
 import java.util.ArrayList;
 import java.util.List;

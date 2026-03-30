@@ -7,7 +7,9 @@
         xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.14.xsd
         http://www.liquibase.org/xml/ns/dbchangelog-ext https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd">
 
-    <include file="scripts/01_init_schema.sql" relativeToChangelogFile="true"/>
-    <include file="scripts/02_add_indexes.sql" relativeToChangelogFile="true"/>
+    <include file="scripts/01_create_chats.sql" relativeToChangelogFile="true"/>
+    <include file="scripts/02_create_links.sql" relativeToChangelogFile="true"/>
+    <include file="scripts/03_create_link_chat.sql" relativeToChangelogFile="true"/>
+    <include file="scripts/04_create_tags.sql" relativeToChangelogFile="true"/>
 
 </databaseChangeLog>

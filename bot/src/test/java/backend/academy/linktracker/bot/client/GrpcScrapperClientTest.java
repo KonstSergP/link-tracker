@@ -1,6 +1,6 @@
 package backend.academy.linktracker.bot.client;
 
-import static backend.academy.linktracker.bot.client.GrpcScrapperClient.ERROR_DETAILS_KEY;
+import static backend.academy.linktracker.bot.client.grpc.GrpcScrapperClient.ERROR_DETAILS_KEY;
 import static io.grpc.Status.ALREADY_EXISTS;
 import static io.grpc.Status.INTERNAL;
 import static io.grpc.Status.INVALID_ARGUMENT;
@@ -14,6 +14,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import backend.academy.linktracker.bot.client.grpc.GrpcScrapperClient;
 import backend.academy.linktracker.bot.exception.ChatAlreadyExistsException;
 import backend.academy.linktracker.bot.exception.ChatNotExistException;
 import backend.academy.linktracker.bot.exception.InvalidRequestParametersException;

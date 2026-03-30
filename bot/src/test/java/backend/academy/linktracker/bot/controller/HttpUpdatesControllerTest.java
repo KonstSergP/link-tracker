@@ -9,8 +9,10 @@ import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import backend.academy.linktracker.bot.dto.ApiErrorResponse;
-import backend.academy.linktracker.bot.dto.LinkUpdate;
+import backend.academy.linktracker.bot.controller.http.HttpControllerExceptionHandler;
+import backend.academy.linktracker.bot.controller.http.HttpUpdatesController;
+import backend.academy.linktracker.bot.dto.common.ApiErrorResponse;
+import backend.academy.linktracker.bot.dto.link.LinkUpdateRequest;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.request.SendMessage;
@@ -38,7 +40,8 @@ class HttpUpdatesControllerTest {
 
     @Test
     void updates_shouldSendMessagesToAllChats() throws Exception {
-        LinkUpdate update = new LinkUpdate(1, "http://example.com", "Test description", List.of(1L, 2L, 3L));
+        LinkUpdateRequest update =
+                new LinkUpdateRequest(1, "http://example.com", "Test description", List.of(1L, 2L, 3L));
 
         mockMvc.perform(post("/updates").contentType(APPLICATION_JSON).content(objectMapper.writeValueAsString(update)))
                 .andExpect(status().isOk());

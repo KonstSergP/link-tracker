@@ -1,7 +1,7 @@
 package backend.academy.linktracker.scrapper.repository.jpa;
 
 import backend.academy.linktracker.scrapper.repository.ChatRepository;
-import backend.academy.linktracker.scrapper.repository.jpa.entity.ChatEntity;
+import backend.academy.linktracker.scrapper.repository.jpa.entity.ChatDbEntity;
 import backend.academy.linktracker.scrapper.repository.jpa.interfaces.JpaChatInterface;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -21,7 +21,7 @@ public class JpaChatRepository implements ChatRepository {
 
     @Override
     public void registerChat(Long chatId) {
-        ChatEntity chat = new ChatEntity();
+        ChatDbEntity chat = new ChatDbEntity();
         chat.setId(chatId);
         chatRepo.save(chat);
     }
