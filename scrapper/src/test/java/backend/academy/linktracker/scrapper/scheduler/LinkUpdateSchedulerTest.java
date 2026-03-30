@@ -4,7 +4,6 @@ import static java.time.LocalDateTime.now;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
-import static org.springframework.test.util.ReflectionTestUtils.setField;
 
 import backend.academy.linktracker.scrapper.client.bot.BotClient;
 import backend.academy.linktracker.scrapper.client.github.GitHubClient;
@@ -12,6 +11,7 @@ import backend.academy.linktracker.scrapper.client.stackoverflow.StackOverflowCl
 import backend.academy.linktracker.scrapper.dto.github.GitHubRepositoryResponse;
 import backend.academy.linktracker.scrapper.dto.link.LinkUpdateRequest;
 import backend.academy.linktracker.scrapper.model.TrackedLink;
+import backend.academy.linktracker.scrapper.properties.SchedulerProperties;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import backend.academy.linktracker.scrapper.utils.UrlParser;
 import java.time.LocalDateTime;
@@ -42,6 +42,9 @@ class LinkUpdateSchedulerTest {
     @Mock
     private UrlParser urlParser;
 
+    @Mock
+    private SchedulerProperties schedulerProperties;
+
     @InjectMocks
     private LinkUpdateScheduler scheduler;
 
@@ -50,7 +53,7 @@ class LinkUpdateSchedulerTest {
 
     @BeforeEach
     void setUp() {
-        setField(scheduler, "intervalMillis", 5000L);
+        when(schedulerProperties.getInterval()).thenReturn(5000L);
     }
 
     @Test
