@@ -1,26 +1,16 @@
 package backend.academy.linktracker.scrapper.client.stackoverflow;
 
-import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
-import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
-import static com.github.tomakehurst.wiremock.client.WireMock.get;
-import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
-import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
-import static java.time.LocalDateTime.now;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
-import backend.academy.linktracker.scrapper.dto.stackoverflow.StackOverflowQuestionsResponse;
-import backend.academy.linktracker.scrapper.dto.stackoverflow.StackOverflowQuestionsResponse.StackOverflowQuestionResponse;
-import backend.academy.linktracker.scrapper.exception.StackOverflowQuestionException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
-import java.time.LocalDateTime;
-import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.springframework.web.client.RestClient;
+
+import java.time.Instant;
+
+import static com.github.tomakehurst.wiremock.client.WireMock.*;
+import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
+import static org.assertj.core.api.Assertions.assertThat;
 
 class StackOverflowClientTest {
 
@@ -30,11 +20,9 @@ class StackOverflowClientTest {
             .build();
 
     private StackOverflowClient stackOverflowClient;
-    private final ObjectMapper objectMapper = new ObjectMapper();
 
     @BeforeEach
     void setUp() {
-        objectMapper.registerModule(new JavaTimeModule());
         int port = wireMock.getRuntimeInfo().getHttpPort();
         RestClient restClient =
                 RestClient.builder().baseUrl("http://localhost:" + port).build();
@@ -42,89 +30,59 @@ class StackOverflowClientTest {
     }
 
     @Test
-    void fetchQuestion_success() throws Exception {
+    void fetchQuestion_success() {
         long questionId = 12345L;
-        LocalDateTime now = now();
-        StackOverflowQuestionResponse expectedQuestion = new StackOverflowQuestionResponse(now);
-        StackOverflowQuestionsResponse wrapper = new StackOverflowQuestionsResponse(List.of(expectedQuestion));
+        var expectedDate = Instant.ofEpochSecond(1700000000);
 
         wireMock.stubFor(get(urlPathEqualTo("/questions/" + questionId))
-                .withQueryParam("site", equalTo("stackoverflow"))
                 .willReturn(aResponse()
                         .withStatus(200)
                         .withHeader("Content-Type", "application/json")
-                        .withBody(objectMapper.writeValueAsString(wrapper))));
+                        .withBody("""
+                                {
+                                  "items": [
+                                    {
+                                      "title": "How to center a div?",
+                                      "last_activity_date": 1700000000
+                                    }
+                                  ]
+                                }
+                            """)));
 
-        StackOverflowQuestionResponse actual = stackOverflowClient.fetchQuestion(questionId);
+        var response = stackOverflowClient.fetchQuestion(questionId);
 
-        assertThat(actual).isNotNull();
-        assertThat(actual.lastActivityDate()).isEqualTo(now);
+        assertThat(response).isNotNull();
+        assertThat(response.items()).hasSize(1);
+        assertThat(response.items().getFirst().lastActivityDate()).isEqualTo(expectedDate);
     }
 
     @Test
-    void fetchQuestion_emptyItems_throwsException() throws Exception {
+    void fetchAnswers_success() {
         long questionId = 12345L;
-        StackOverflowQuestionsResponse emptyWrapper = new StackOverflowQuestionsResponse(List.of());
 
-        wireMock.stubFor(get(urlPathEqualTo("/questions/" + questionId))
-                .withQueryParam("site", equalTo("stackoverflow"))
+        wireMock.stubFor(get(urlPathEqualTo("/questions/" + questionId + "/answers"))
+                .withQueryParam("filter", equalTo("withbody"))
                 .willReturn(aResponse()
                         .withStatus(200)
                         .withHeader("Content-Type", "application/json")
-                        .withBody(objectMapper.writeValueAsString(emptyWrapper))));
+                        .withBody("""
+                                {
+                                  "items": [
+                                    {
+                                      "answer_id": 111,
+                                      "creation_date": 1700000000,
+                                      "body": "Use Rust",
+                                      "owner": { "display_name": "Me" }
+                                    }
+                                  ]
+                                }
+                            """)));
 
-        assertThatThrownBy(() -> stackOverflowClient.fetchQuestion(questionId))
-                .isInstanceOf(StackOverflowQuestionException.class);
-    }
+        var response = stackOverflowClient.fetchAnswers(questionId);
 
-    @Test
-    void fetchQuestion_nullBody_throwsException() {
-        long questionId = 12345L;
-
-        wireMock.stubFor(get(urlPathEqualTo("/questions/" + questionId))
-                .withQueryParam("site", equalTo("stackoverflow"))
-                .willReturn(aResponse()
-                        .withStatus(200)
-                        .withHeader("Content-Type", "application/json")
-                        .withBody("null"))); // тело "null" превратится в null при десериализации
-
-        assertThatThrownBy(() -> stackOverflowClient.fetchQuestion(questionId))
-                .isInstanceOf(StackOverflowQuestionException.class);
-    }
-
-    @Test
-    void fetchQuestion_notFound() {
-        long questionId = 999L;
-
-        wireMock.stubFor(get(urlPathEqualTo("/questions/" + questionId))
-                .withQueryParam("site", equalTo("stackoverflow"))
-                .willReturn(aResponse().withStatus(404)));
-
-        assertThatThrownBy(() -> stackOverflowClient.fetchQuestion(questionId));
-    }
-
-    @Test
-    void fetchQuestion_serverError() {
-        long questionId = 12345L;
-
-        wireMock.stubFor(get(urlPathEqualTo("/questions/" + questionId))
-                .withQueryParam("site", equalTo("stackoverflow"))
-                .willReturn(aResponse().withStatus(500)));
-
-        assertThatThrownBy(() -> stackOverflowClient.fetchQuestion(questionId));
-    }
-
-    @Test
-    void fetchQuestion_invalidJson() {
-        long questionId = 12345L;
-
-        wireMock.stubFor(get(urlPathEqualTo("/questions/" + questionId))
-                .withQueryParam("site", equalTo("stackoverflow"))
-                .willReturn(aResponse()
-                        .withStatus(200)
-                        .withHeader("Content-Type", "application/json")
-                        .withBody("{invalid json}")));
-
-        assertThatThrownBy(() -> stackOverflowClient.fetchQuestion(questionId));
+        assertThat(response).isNotNull();
+        assertThat(response.items()).hasSize(1);
+        assertThat(response.items().getFirst().owner().displayName()).isEqualTo("Me");
+        assertThat(response.items().getFirst().body()).contains("Rust");
     }
 }

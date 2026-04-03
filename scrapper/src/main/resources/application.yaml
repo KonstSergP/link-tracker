@@ -31,5 +31,7 @@ app:
         client-type: http
     scheduler:
         interval: 15000
+        batch-size: 100
+        thread-count: 4
     database:
         access-type: orm

@@ -13,4 +13,6 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @NoArgsConstructor
 public class SchedulerProperties {
     private long interval;
+    private int threadCount;
+    private int batchSize;
 }

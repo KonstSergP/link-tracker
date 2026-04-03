@@ -1,9 +1,11 @@
 package backend.academy.linktracker.scrapper.client.github;
 
-import backend.academy.linktracker.scrapper.dto.github.GitHubRepositoryResponse;
+import backend.academy.linktracker.scrapper.dto.github.GitHubEventResponse;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import java.util.List;
 
 @Component
 public class GitHubClient {
@@ -14,7 +16,10 @@ public class GitHubClient {
         this.client = client;
     }
 
-    public GitHubRepositoryResponse fetchRepository(String owner, String repo) {
-        return client.get().uri("/repos/{owner}/{repo}", owner, repo).retrieve().body(GitHubRepositoryResponse.class);
+    public List<GitHubEventResponse> fetchEvents(String owner, String repo) {
+        return client.get()
+                .uri("/repos/{owner}/{repo}/events", owner, repo)
+                .retrieve()
+                .body(new ParameterizedTypeReference<>() {});
     }
 }

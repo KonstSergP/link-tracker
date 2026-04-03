@@ -1,9 +1,10 @@
 package backend.academy.linktracker.scrapper.client.stackoverflow;
 
-import backend.academy.linktracker.scrapper.dto.stackoverflow.StackOverflowQuestionsResponse;
-import backend.academy.linktracker.scrapper.dto.stackoverflow.StackOverflowQuestionsResponse.StackOverflowQuestionResponse;
-import backend.academy.linktracker.scrapper.exception.StackOverflowQuestionException;
+import backend.academy.linktracker.scrapper.dto.stackoverflow.StackOverflowResponse;
+import backend.academy.linktracker.scrapper.dto.stackoverflow.StackOverflowResponse.QuestionInfo;
+import backend.academy.linktracker.scrapper.dto.stackoverflow.StackOverflowResponse.UpdateItem;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
@@ -16,22 +17,39 @@ public class StackOverflowClient {
         this.client = client;
     }
 
-    public StackOverflowQuestionResponse fetchQuestion(long questionId) {
-        try {
-            var wrapper = client.get()
-                    .uri(uriBuilder -> uriBuilder
-                            .path("/questions/{id}")
-                            .queryParam("site", "stackoverflow")
-                            .build(questionId))
-                    .retrieve()
-                    .body(StackOverflowQuestionsResponse.class);
+    public StackOverflowResponse<QuestionInfo> fetchQuestion(long questionId) {
+        return client.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/questions/{id}")
+                        .queryParam("site", "stackoverflow")
+                        .build(questionId))
+                .retrieve()
+                .body(new ParameterizedTypeReference<>() {});
+    }
 
-            if (wrapper != null && !wrapper.items().isEmpty()) {
-                return wrapper.items().getFirst();
-            }
-        } catch (Exception e) {
-            throw new StackOverflowQuestionException();
-        }
-        throw new StackOverflowQuestionException();
+    public StackOverflowResponse<UpdateItem> fetchAnswers(long questionId) {
+        return client.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/questions/{id}/answers")
+                        .queryParam("site", "stackoverflow")
+                        .queryParam("order", "desc")
+                        .queryParam("sort", "creation")
+                        .queryParam("filter", "withbody")
+                        .build(questionId))
+                .retrieve()
+                .body(new ParameterizedTypeReference<>() {});
+    }
+
+    public StackOverflowResponse<UpdateItem> fetchComments(long questionId) {
+        return client.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/questions/{id}/comments")
+                        .queryParam("site", "stackoverflow")
+                        .queryParam("order", "desc")
+                        .queryParam("sort", "creation")
+                        .queryParam("filter", "withbody")
+                        .build(questionId))
+                .retrieve()
+                .body(new ParameterizedTypeReference<>() {});
     }
 }
