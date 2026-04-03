@@ -58,6 +58,9 @@ public class LinkUpdateScheduler {
                                 processLink(link);
                             } catch (Exception e) {
                                 log.error("Ошибка обработки ссылки ID {}: {}", link.id(), e.getMessage());
+                                List<Long> chatIds = linkRepository.findChatIdsByLinkId(link.id());
+                                String errorMsg = "Ошибка при проверке обновлений для ссылки: " + link.url();
+                                botClient.sendUpdate(new LinkUpdateRequest(link.id(), link.url(), errorMsg, chatIds));
                             }
                         },
                         executorService))
