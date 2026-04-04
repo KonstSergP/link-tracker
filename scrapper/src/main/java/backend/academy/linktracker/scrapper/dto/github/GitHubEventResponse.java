@@ -11,7 +11,7 @@ public record GitHubEventResponse(
     public record Actor(String login) {}
 
     public record Payload(
-            ItemInfo issue, @JsonProperty("pull_request") ItemInfo pullRequest) {}
+            ItemInfo issue, @JsonProperty("pull_request") ItemInfo pullRequest, String action, Integer number) {}
 
     public record ItemInfo(String title, String body) {}
 }

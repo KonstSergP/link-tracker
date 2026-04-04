@@ -1,7 +1,5 @@
 package backend.academy.linktracker.scrapper.service;
 
-import static java.time.ZoneOffset.UTC;
-
 import backend.academy.linktracker.scrapper.client.github.GitHubClient;
 import backend.academy.linktracker.scrapper.client.stackoverflow.StackOverflowClient;
 import backend.academy.linktracker.scrapper.dto.stackoverflow.StackOverflowResponse.QuestionInfo;
@@ -10,12 +8,15 @@ import backend.academy.linktracker.scrapper.model.GitHubRepoInfo;
 import backend.academy.linktracker.scrapper.model.StackOverflowQuestionInfo;
 import backend.academy.linktracker.scrapper.model.TrackedLink;
 import backend.academy.linktracker.scrapper.model.UpdateInfo;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
+
+import static java.time.ZoneOffset.UTC;
 
 @Service
 @RequiredArgsConstructor
@@ -38,10 +39,21 @@ public class FetchUpdatesService {
             String bodyPreview;
 
             if (latestEvent.payload().issue() != null) {
-                title = latestEvent.payload().issue().title();
+                title = latestEvent.payload().issue().title() != null
+                        ? latestEvent.payload().issue().title()
+                        : "Issue #" + latestEvent.payload().number();
                 bodyPreview = latestEvent.payload().issue().body();
             } else if (latestEvent.payload().pullRequest() != null) {
                 title = latestEvent.payload().pullRequest().title();
+                if (title == null) {
+                    String action = latestEvent.payload().action() != null
+                            ? latestEvent.payload().action()
+                            : "updated";
+                    Integer number = latestEvent.payload().number();
+
+                    title = String.format("Pull Request #%d (%s)", number, action);
+                }
+
                 bodyPreview = latestEvent.payload().pullRequest().body();
             } else {
                 return null;

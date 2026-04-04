@@ -45,7 +45,7 @@ class FetchUpdatesServiceTest {
 
         var eventTime = LocalDateTime.parse("2024-01-02T10:00:00");
         var issue = new ItemInfo("Bug Title", "Bug Body");
-        var payload = new Payload(issue, null);
+        var payload = new Payload(issue, null, null, null);
         var event = new GitHubEventResponse("IssuesEvent", new Actor("Me"), eventTime, payload);
         when(gitHubClient.fetchEvents("owner", "repo")).thenReturn(List.of(event));
 
