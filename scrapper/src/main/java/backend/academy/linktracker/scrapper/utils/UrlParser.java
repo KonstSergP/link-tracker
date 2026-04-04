@@ -1,10 +1,9 @@
 package backend.academy.linktracker.scrapper.utils;
 
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
 import backend.academy.linktracker.scrapper.model.GitHubRepoInfo;
 import backend.academy.linktracker.scrapper.model.StackOverflowQuestionInfo;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.springframework.stereotype.Component;
 
 @Component

@@ -9,9 +9,11 @@ import backend.academy.linktracker.bot.repository.SessionRepository;
 import com.pengrad.telegrambot.model.Update;
 import java.util.List;
 import java.util.Map;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 @Component
+@Slf4j
 public class StateHandler {
 
     private static final String HELP_MESSAGE = "Неизвестная команда. Введите /help для просмотра списка команд.";
@@ -45,6 +47,7 @@ public class StateHandler {
             chatId = update.message().chat().id();
             text = update.message().text().trim();
         }
+        log.info("Команда: {}", text);
 
         Session session = sessions.getSession(chatId);
 

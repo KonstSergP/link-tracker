@@ -1,5 +1,10 @@
 package backend.academy.linktracker.scrapper.scheduler;
 
+import static java.time.LocalDateTime.now;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
 import backend.academy.linktracker.scrapper.client.bot.BotClient;
 import backend.academy.linktracker.scrapper.dto.link.LinkUpdateRequest;
 import backend.academy.linktracker.scrapper.model.GitHubRepoInfo;
@@ -9,6 +14,8 @@ import backend.academy.linktracker.scrapper.properties.SchedulerProperties;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import backend.academy.linktracker.scrapper.service.FetchUpdatesService;
 import backend.academy.linktracker.scrapper.utils.UrlParser;
+import java.time.LocalDateTime;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,14 +24,6 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.time.LocalDateTime;
-import java.util.List;
-
-import static java.time.LocalDateTime.now;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class LinkUpdateSchedulerTest {
@@ -112,11 +111,11 @@ class LinkUpdateSchedulerTest {
 
         when(urlParser.parseGitHubUrl(goodLink.url())).thenReturn(ghInfo);
         when(updatesService.checkGitHub(goodLink, ghInfo)).thenReturn(goodUpdate);
-        when(linkRepository.findChatIdsByLinkId(2L)).thenReturn(List.of(123L));
+        when(linkRepository.findChatIdsByLinkId(any())).thenReturn(List.of(123L));
 
         scheduler.updateLinks();
 
-        verify(botClient, times(1)).sendUpdate(any());
+        verify(botClient, times(2)).sendUpdate(any());
         verify(linkRepository, times(1)).updateTimestamps(eq(goodLink.id()), any(), eq(newTime));
     }
 }

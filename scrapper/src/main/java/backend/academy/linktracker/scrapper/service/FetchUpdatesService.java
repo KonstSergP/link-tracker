@@ -1,5 +1,7 @@
 package backend.academy.linktracker.scrapper.service;
 
+import static java.time.ZoneOffset.UTC;
+
 import backend.academy.linktracker.scrapper.client.github.GitHubClient;
 import backend.academy.linktracker.scrapper.client.stackoverflow.StackOverflowClient;
 import backend.academy.linktracker.scrapper.dto.stackoverflow.StackOverflowResponse.QuestionInfo;
@@ -8,15 +10,12 @@ import backend.academy.linktracker.scrapper.model.GitHubRepoInfo;
 import backend.academy.linktracker.scrapper.model.StackOverflowQuestionInfo;
 import backend.academy.linktracker.scrapper.model.TrackedLink;
 import backend.academy.linktracker.scrapper.model.UpdateInfo;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-
-import static java.time.ZoneOffset.UTC;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
@@ -61,10 +60,10 @@ public class FetchUpdatesService {
         String eventName = type.equals("IssuesEvent") ? "Issue" : "Pull Request";
         String preview = (body != null && body.length() > 200)
                 ? body.substring(0, 200) + "..."
-                : (body != null ? body : "Нет описания");
+                : body != null ? body : "Нет описания";
 
         return String.format(
-                "Новый %s!\n Создан: %s\n Тема: %s\n Автор: %s\n Превью: %s",
+                "Новый %s!%n Создан: %s%n Тема: %s%n Автор: %s%n Превью: %s",
                 eventName, createdAt.toString(), title, author, preview);
     }
 
@@ -110,7 +109,7 @@ public class FetchUpdatesService {
             String title, LocalDateTime createdAt, String author, String type, String body) {
         String preview = body.length() > 200 ? body.substring(0, 200) + "..." : body;
         return String.format(
-                "Новый %s!\n Создан: %s\n  Вопрос: %s\n Автор: %s\n Превью: %s",
+                "Новый %s!%n Создан: %s%n  Вопрос: %s%n Автор: %s%n Превью: %s",
                 type, createdAt.toString(), title, author, preview);
     }
 }

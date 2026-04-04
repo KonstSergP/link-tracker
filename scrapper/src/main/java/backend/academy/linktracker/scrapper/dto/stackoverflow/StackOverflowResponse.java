@@ -1,7 +1,6 @@
 package backend.academy.linktracker.scrapper.dto.stackoverflow;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-
 import java.time.Instant;
 import java.util.List;
 

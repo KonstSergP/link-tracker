@@ -30,8 +30,14 @@ app:
         url: ${BOT_HTTP_URL:http://localhost:8080}
         client-type: http
     scheduler:
-        interval: 15000
+        interval: 30000
         batch-size: 100
         thread-count: 4
     database:
         access-type: orm
+    
+logging:
+    level:
+        backend.academy.linktracker: DEBUG
+    pattern:
+        console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} %X - %msg%n"

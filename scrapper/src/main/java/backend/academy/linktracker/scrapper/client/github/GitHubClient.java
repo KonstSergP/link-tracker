@@ -1,11 +1,11 @@
 package backend.academy.linktracker.scrapper.client.github;
 
 import backend.academy.linktracker.scrapper.dto.github.GitHubEventResponse;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
-import java.util.List;
 
 @Component
 public class GitHubClient {
