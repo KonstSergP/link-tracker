@@ -23,10 +23,14 @@ public class ScrapperProperties {
     private String url;
 
     @NotNull
+    private ClientType apiType = ClientType.HTTP;
+
+    @NotNull
     private ClientType clientType = ClientType.HTTP;
 
     public enum ClientType {
         HTTP,
-        GRPC
+        GRPC,
+        KAFKA
     }
 }

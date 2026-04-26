@@ -10,7 +10,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.grpc.server.service.GrpcService;
 
 @GrpcService
-@ConditionalOnProperty(prefix = "app.bot", name = "client-type", havingValue = "grpc")
+@ConditionalOnProperty(prefix = "app.bot", name = "api-type", havingValue = "grpc")
 @RequiredArgsConstructor
 public class GrpcChatController extends ScrapperChatServiceGrpc.ScrapperChatServiceImplBase {
 

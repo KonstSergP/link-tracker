@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
-@ConditionalOnProperty(prefix = "app.bot", name = "client-type", havingValue = "http", matchIfMissing = true)
+@ConditionalOnProperty(prefix = "app.bot", name = "api-type", havingValue = "http", matchIfMissing = true)
 public class HttpControllerExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

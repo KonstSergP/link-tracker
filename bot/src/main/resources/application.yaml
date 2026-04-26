@@ -1,30 +1,49 @@
 server:
-  port: 8080
+    port: 8080
 
 spring:
-  application:
-    name: bot
-  grpc:
-    server:
-      port: 9090
-    client:
-      channels:
-        scrapper:
-          address: ${SCRAPPER_GRPC_URL:localhost:9091}
-          negotiation-type: plaintext
+    application:
+        name: bot
+    grpc:
+        server:
+            port: 9090
+        client:
+            channels:
+                scrapper:
+                    address: ${SCRAPPER_GRPC_URL:localhost:9091}
+                    negotiation-type: plaintext
+    kafka:
+        bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9091,localhost:9092,localhost:9093}
+        producer:
+            key-serializer: org.apache.kafka.common.serialization.StringSerializer
+            value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer
+        consumer:
+            group-id: bot-group
+            key-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+            value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+            properties:
+                spring.json.trusted.packages: "*"
+                spring.json.use.type.headers: false
+                spring.json.value.default.type: backend.academy.linktracker.bot.dto.link.LinkUpdateRequest
+
+                spring.deserializer.key.delegate.class: org.apache.kafka.common.serialization.StringDeserializer
+                spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JsonDeserializer
 
 app:
-  telegram:
-    url: https://api.telegram.org/bot
-    token: ${TELEGRAM_TOKEN}
-    update-listener-sleep: 1s
-    debug: false
-  scrapper:
-    url: ${SCRAPPER_HTTP_URL:http://localhost:8081}
-    client-type: http
+    telegram:
+        url: https://api.telegram.org/bot
+        token: ${TELEGRAM_TOKEN}
+        update-listener-sleep: 1s
+        debug: false
+    scrapper:
+        url: ${SCRAPPER_HTTP_URL:http://localhost:8081}
+        client-type: http
+        api-type: kafka
+    kafka:
+        topic: link-updates
 
 logging:
-  level:
-    backend.academy.linktracker: DEBUG
-  pattern:
-    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} %X - %msg%n"
+    level:
+        backend.academy.linktracker: DEBUG
+    pattern:
+        console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} %X - %msg%n"

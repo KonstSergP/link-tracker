@@ -20,7 +20,9 @@ public class E2ETestBase extends IntegrationTestBase {
             .waitingFor(Wait.forListeningPort().withStartupTimeout(Duration.ofSeconds(60)))
             .withEnv("SPRING_DATASOURCE_URL", "jdbc:postgresql://postgres:5432/linktracker")
             .withEnv("SPRING_DATASOURCE_USERNAME", "postgres")
-            .withEnv("SPRING_DATASOURCE_PASSWORD", "postgres");
+            .withEnv("SPRING_DATASOURCE_PASSWORD", "postgres")
+            .withEnv("KAFKA_BOOTSTRAP_SERVERS", "kafka:9092")
+            .withEnv("APP_BOT_CLIENT_TYPE", "kafka");
 
     @Container
     static GenericContainer<?> bot = new GenericContainer<>(
@@ -31,7 +33,9 @@ public class E2ETestBase extends IntegrationTestBase {
             .waitingFor(Wait.forListeningPort().withStartupTimeout(Duration.ofSeconds(60)))
             .withEnv("TELEGRAM_TOKEN", "dummy_token")
             .withEnv("APP_SCRAPPER_URL", "http://scrapper:8081")
-            .withEnv("APP_SCRAPPER_CLIENT_TYPE", "http");
+            .withEnv("APP_SCRAPPER_CLIENT_TYPE", "http")
+            .withEnv("KAFKA_BOOTSTRAP_SERVERS", "kafka:9092")
+            .withEnv("APP_SCRAPPER_API_TYPE", "kafka");
 
     static {
         bot.start();

@@ -11,7 +11,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.grpc.server.service.GrpcService;
 
 @GrpcService
-@ConditionalOnProperty(prefix = "app.scrapper", name = "client-type", havingValue = "grpc")
+@ConditionalOnProperty(prefix = "app.scrapper", name = "api-type", havingValue = "grpc")
 @RequiredArgsConstructor
 public class GrpcUpdatesController extends BotServiceGrpc.BotServiceImplBase {
 

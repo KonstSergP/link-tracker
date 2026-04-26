@@ -23,7 +23,7 @@ import org.springframework.grpc.server.exception.GrpcExceptionHandler;
 import org.springframework.stereotype.Component;
 
 @Component
-@ConditionalOnProperty(prefix = "app.bot", name = "client-type", havingValue = "grpc")
+@ConditionalOnProperty(prefix = "app.bot", name = "api-type", havingValue = "grpc")
 public class GrpcControllerExceptionHandler implements GrpcExceptionHandler {
     public static final Key<ApiErrorResponse> ERROR_DETAILS_KEY = keyForProto(ApiErrorResponse.getDefaultInstance());
 

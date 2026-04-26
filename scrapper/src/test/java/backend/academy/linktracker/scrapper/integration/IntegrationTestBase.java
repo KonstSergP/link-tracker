@@ -1,8 +1,5 @@
 package backend.academy.linktracker.scrapper.integration;
 
-import java.io.File;
-import java.sql.Connection;
-import javax.sql.DataSource;
 import liquibase.Contexts;
 import liquibase.LabelExpression;
 import liquibase.Liquibase;
@@ -14,9 +11,17 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.testcontainers.containers.wait.strategy.Wait;
+import org.testcontainers.kafka.KafkaContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
+import org.testcontainers.utility.DockerImageName;
 
-@SpringBootTest
+import javax.sql.DataSource;
+import java.io.File;
+import java.sql.Connection;
+import java.time.Duration;
+
+@SpringBootTest(properties = {"app.bot.client-type=kafka", "app.kafka.partitions=1", "app.kafka.replicas=1"})
 public class IntegrationTestBase {
 
     @ServiceConnection
@@ -25,8 +30,14 @@ public class IntegrationTestBase {
             .withUsername("postgres")
             .withPassword("postgres");
 
+    @ServiceConnection
+    public static KafkaContainer kafka = new KafkaContainer(
+                    DockerImageName.parse("confluentinc/cp-kafka:7.8.0").asCompatibleSubstituteFor("apache/kafka"))
+            .waitingFor(Wait.forListeningPort().withStartupTimeout(Duration.ofSeconds(60)));
+
     static {
         postgres.start();
+        kafka.start();
     }
 
     @Configuration

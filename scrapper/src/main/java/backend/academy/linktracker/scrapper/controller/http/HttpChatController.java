@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/tg-chat")
 @RequiredArgsConstructor
-@ConditionalOnProperty(prefix = "app.bot", name = "client-type", havingValue = "http", matchIfMissing = true)
+@ConditionalOnProperty(prefix = "app.bot", name = "api-type", havingValue = "http", matchIfMissing = true)
 public class HttpChatController {
 
     private final TgChatService chatService;

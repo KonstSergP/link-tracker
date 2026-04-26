@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/links")
 @RequiredArgsConstructor
-@ConditionalOnProperty(prefix = "app.bot", name = "client-type", havingValue = "http", matchIfMissing = true)
+@ConditionalOnProperty(prefix = "app.bot", name = "api-type", havingValue = "http", matchIfMissing = true)
 public class HttpLinksController {
 
     private final LinkService linkService;

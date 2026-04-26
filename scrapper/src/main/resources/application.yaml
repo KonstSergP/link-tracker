@@ -17,6 +17,11 @@ spring:
         username: postgres
         password: postgres
         driver-class-name: org.postgresql.Driver
+    kafka:
+        bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9091,localhost:9092,localhost:9093}
+        producer:
+            key-serializer: org.apache.kafka.common.serialization.StringSerializer
+            value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
 
 app:
     stackoverflow:
@@ -28,14 +33,19 @@ app:
         url: "https://api.github.com"
     bot:
         url: ${BOT_HTTP_URL:http://localhost:8080}
-        client-type: http
+        api-type: http
+        client-type: kafka
     scheduler:
         interval: 30000
         batch-size: 100
         thread-count: 4
     database:
         access-type: orm
-    
+    kafka:
+        topic: link-updates
+        partitions: 3
+        replicas: 3
+
 logging:
     level:
         backend.academy.linktracker: DEBUG
