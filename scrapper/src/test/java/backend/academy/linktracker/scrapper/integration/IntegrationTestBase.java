@@ -11,28 +11,32 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.testcontainers.containers.Network;
 import org.testcontainers.containers.wait.strategy.Wait;
-import org.testcontainers.kafka.KafkaContainer;
+import org.testcontainers.kafka.ConfluentKafkaContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
-import org.testcontainers.utility.DockerImageName;
 
 import javax.sql.DataSource;
 import java.io.File;
 import java.sql.Connection;
 import java.time.Duration;
 
-@SpringBootTest(properties = {"app.bot.client-type=kafka", "app.kafka.partitions=1", "app.kafka.replicas=1"})
+@SpringBootTest
 public class IntegrationTestBase {
+
+    static Network network = Network.newNetwork();
 
     @ServiceConnection
     public static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:16")
-            .withDatabaseName("scrapper-test")
+            .withNetwork(network)
+            .withNetworkAliases("postgres")
+            .withDatabaseName("linktracker")
             .withUsername("postgres")
             .withPassword("postgres");
 
     @ServiceConnection
-    public static KafkaContainer kafka = new KafkaContainer(
-                    DockerImageName.parse("confluentinc/cp-kafka:7.8.0").asCompatibleSubstituteFor("apache/kafka"))
+    public static ConfluentKafkaContainer kafka = new ConfluentKafkaContainer("confluentinc/cp-kafka:7.8.0")
+            .withNetwork(network)
             .waitingFor(Wait.forListeningPort().withStartupTimeout(Duration.ofSeconds(60)));
 
     static {

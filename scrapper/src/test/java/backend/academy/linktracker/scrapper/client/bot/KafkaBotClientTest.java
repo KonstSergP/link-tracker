@@ -1,7 +1,7 @@
-package backend.academy.linktracker.scrapper.integration;
+package backend.academy.linktracker.scrapper.client.bot;
 
-import backend.academy.linktracker.scrapper.client.bot.KafkaBotClient;
 import backend.academy.linktracker.scrapper.dto.link.LinkUpdateRequest;
+import backend.academy.linktracker.scrapper.integration.IntegrationTestBase;
 import org.apache.kafka.clients.consumer.Consumer;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.DefaultKafkaConsumerFactory;
 import org.springframework.kafka.test.utils.KafkaTestUtils;
+import org.springframework.test.context.TestPropertySource;
 
 import java.time.Duration;
 import java.util.List;
@@ -20,6 +21,7 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@TestPropertySource(properties = "app.bot.client-type=kafka")
 public class KafkaBotClientTest extends IntegrationTestBase {
 
     @Autowired
@@ -36,10 +38,10 @@ public class KafkaBotClientTest extends IntegrationTestBase {
         props.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
         props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
         props.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
-
         DefaultKafkaConsumerFactory<String, String> cf = new DefaultKafkaConsumerFactory<>(props);
         consumer = cf.createConsumer();
         consumer.subscribe(List.of(topicName));
+        consumer.poll(Duration.ofMillis(100));
     }
 
     @AfterEach

@@ -16,40 +16,6 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 public class E2EBotAndScrapperTest extends E2ETestBase {
 
     @Test
-    void testBotUpdatesEndpoint() {
-        String botUrl = "http://localhost:" + bot.getMappedPort(8080);
-        RestClient botClient = RestClient.create(botUrl);
-
-        var response = botClient
-                .post()
-                .uri("/updates")
-                .contentType(APPLICATION_JSON)
-                .body("""
-                    {
-                      "id": 1,
-                      "url": "https://github.com/test/repo",
-                      "description": "Новый коммит",
-                      "tgChatIds": [1]
-                    }
-                    """)
-                .retrieve()
-                .toBodilessEntity();
-
-        assertThat(response.getStatusCode().is2xxSuccessful()).isTrue();
-
-        var exception = assertThrows(HttpClientErrorException.class, () -> {
-            botClient
-                    .post()
-                    .uri("/updates")
-                    .contentType(APPLICATION_JSON)
-                    .body("{}")
-                    .retrieve()
-                    .toBodilessEntity();
-        });
-        assertThat(exception.getStatusCode().is4xxClientError()).isTrue();
-    }
-
-    @Test
     void testScrapperEndpoints() {
         String scrapperUrl = "http://localhost:" + scrapper.getMappedPort(8081);
         RestClient scrapperClient = RestClient.create(scrapperUrl);
