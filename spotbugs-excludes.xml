@@ -71,4 +71,8 @@
     <Match>
         <Package name="~backend\.academy\.linktracker\.grpc.*"/>
     </Match>
+    <!-- Avro generated classes -->
+    <Match>
+        <Annotation name="org.apache.avro.specific.AvroGenerated"/>
+    </Match>
 </FindBugsFilter>

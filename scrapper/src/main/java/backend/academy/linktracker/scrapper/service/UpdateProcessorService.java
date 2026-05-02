@@ -5,12 +5,11 @@ import backend.academy.linktracker.scrapper.dto.link.LinkUpdateRequest;
 import backend.academy.linktracker.scrapper.model.TrackedLink;
 import backend.academy.linktracker.scrapper.model.UpdateInfo;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
+import java.time.LocalDateTime;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor

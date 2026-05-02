@@ -17,6 +17,7 @@ import org.springframework.validation.annotation.Validated;
 public class KafkaProperties {
     @NotEmpty
     private String topic;
+
     private int partitions = 1;
     private int replicas = 1;
 }

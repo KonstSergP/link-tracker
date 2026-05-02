@@ -1,21 +1,5 @@
 package backend.academy.linktracker.bot.client;
 
-import backend.academy.linktracker.bot.client.http.HttpScrapperClient;
-import backend.academy.linktracker.bot.dto.link.AddLinkRequest;
-import backend.academy.linktracker.bot.dto.link.LinkResponse;
-import backend.academy.linktracker.bot.exception.*;
-import backend.academy.linktracker.bot.mapper.LinkMapper;
-import backend.academy.linktracker.bot.model.Link;
-import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.RegisterExtension;
-import org.springframework.test.context.TestPropertySource;
-import org.springframework.web.client.RestClient;
-import org.wiremock.spring.EnableWireMock;
-
-import java.util.List;
-
 import static com.github.tomakehurst.wiremock.client.WireMock.*;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -24,6 +8,21 @@ import static org.mockito.Mockito.*;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.verify;
 import static org.springframework.http.HttpStatus.*;
+
+import backend.academy.linktracker.bot.client.http.HttpScrapperClient;
+import backend.academy.linktracker.bot.dto.link.AddLinkRequest;
+import backend.academy.linktracker.bot.dto.link.LinkResponse;
+import backend.academy.linktracker.bot.exception.*;
+import backend.academy.linktracker.bot.mapper.LinkMapper;
+import backend.academy.linktracker.bot.model.Link;
+import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.web.client.RestClient;
+import org.wiremock.spring.EnableWireMock;
 
 @EnableWireMock
 @TestPropertySource(properties = "app.scrapper.client-type=http")

@@ -2,12 +2,10 @@ package backend.academy.linktracker.scrapper.scheduler;
 
 import static java.time.LocalDateTime.now;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.within;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 import backend.academy.linktracker.scrapper.client.bot.BotClient;
-import backend.academy.linktracker.scrapper.dto.link.LinkUpdateRequest;
 import backend.academy.linktracker.scrapper.model.GitHubRepoInfo;
 import backend.academy.linktracker.scrapper.model.TrackedLink;
 import backend.academy.linktracker.scrapper.model.UpdateInfo;

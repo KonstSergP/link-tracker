@@ -1,7 +1,12 @@
 package backend.academy.linktracker.scrapper.client.bot;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import backend.academy.linktracker.scrapper.dto.link.LinkUpdateRequest;
 import backend.academy.linktracker.scrapper.integration.IntegrationTestBase;
+import java.time.Duration;
+import java.util.List;
+import java.util.Map;
 import org.apache.kafka.clients.consumer.Consumer;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
@@ -14,12 +19,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.DefaultKafkaConsumerFactory;
 import org.springframework.kafka.test.utils.KafkaTestUtils;
 import org.springframework.test.context.TestPropertySource;
-
-import java.time.Duration;
-import java.util.List;
-import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 @TestPropertySource(
         properties = {"app.bot.client-type=kafka", "spring.kafka.properties.schema.registry.url=mock://localhost:8085"})

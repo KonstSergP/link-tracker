@@ -1,5 +1,9 @@
 package backend.academy.linktracker.scrapper.integration;
 
+import java.io.File;
+import java.sql.Connection;
+import java.time.Duration;
+import javax.sql.DataSource;
 import liquibase.Contexts;
 import liquibase.LabelExpression;
 import liquibase.Liquibase;
@@ -15,11 +19,6 @@ import org.testcontainers.containers.Network;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.kafka.ConfluentKafkaContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
-
-import javax.sql.DataSource;
-import java.io.File;
-import java.sql.Connection;
-import java.time.Duration;
 
 @SpringBootTest
 public class IntegrationTestBase {

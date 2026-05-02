@@ -4,12 +4,11 @@ import backend.academy.linktracker.scrapper.model.OutboxMessage;
 import backend.academy.linktracker.scrapper.repository.OutboxRepository;
 import backend.academy.linktracker.scrapper.repository.jpa.entity.OutboxDbEntity;
 import backend.academy.linktracker.scrapper.repository.jpa.interfaces.JpaOutboxInterface;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Repository;
-
-import java.util.List;
 
 @Repository
 @ConditionalOnProperty(prefix = "app.database", name = "access-type", havingValue = "orm")
@@ -27,10 +26,9 @@ public class JpaOutboxRepository implements OutboxRepository {
 
     @Override
     public List<OutboxMessage> fetchPending(int batchSize) {
-        return jpaInterface.findByStatusOrderByCreatedAtAsc("PENDING", Limit.of(batchSize))
-                           .stream()
-                           .map(e -> new OutboxMessage(e.getId(), e.getPayload()))
-                           .toList();
+        return jpaInterface.findByStatusOrderByCreatedAtAsc("PENDING", Limit.of(batchSize)).stream()
+                .map(e -> new OutboxMessage(e.getId(), e.getPayload()))
+                .toList();
     }
 
     @Override
