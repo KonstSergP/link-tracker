@@ -49,7 +49,8 @@ public class E2ETestBase {
             .withEnv("SPRING_DATASOURCE_USERNAME", "postgres")
             .withEnv("SPRING_DATASOURCE_PASSWORD", "postgres")
             .withEnv("KAFKA_BOOTSTRAP_SERVERS", "kafka-test:9092")
-            .withEnv("APP_BOT_CLIENT_TYPE", "kafka");
+            .withEnv("APP_BOT_CLIENT_TYPE", "kafka")
+            .withEnv("SPRING_KAFKA_PROPERTIES_SCHEMA_REGISTRY_URL", "mock://test-registry");
 
     public static GenericContainer<?> bot = new GenericContainer<>(
                     new ImageFromDockerfile().withFileFromPath(".", getModulePath("bot")))
@@ -60,7 +61,8 @@ public class E2ETestBase {
             .withEnv("TELEGRAM_TOKEN", "dummy_token")
             .withEnv("APP_SCRAPPER_URL", "http://scrapper:8081")
             .withEnv("KAFKA_BOOTSTRAP_SERVERS", "kafka-test:9092")
-            .withEnv("APP_SCRAPPER_API_TYPE", "kafka");
+            .withEnv("APP_SCRAPPER_API_TYPE", "kafka")
+            .withEnv("SPRING_KAFKA_PROPERTIES_SCHEMA_REGISTRY_URL", "mock://test-registry");
 
     static {
         postgres.start();

@@ -1,0 +1,31 @@
+{
+  "type": "record",
+  "name": "LinkUpdateEvent",
+  "namespace": "backend.academy.linktracker",
+  "fields": [
+    {
+      "name": "id",
+      "type": "long",
+      "doc": "ID ссылки"
+    },
+    {
+      "name": "url",
+      "type": "string",
+      "doc": "Ссылка"
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "doc": "Описание изменений"
+    },
+    {
+      "name": "tgChatIds",
+      "type": {
+        "type": "array",
+        "items": "long"
+      },
+      "items": "long",
+      "doc": "ИД чатов"
+    }
+  ]
+}

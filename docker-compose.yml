@@ -12,6 +12,7 @@ services:
       - BOT_GRPC_URL=bot:9090
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/linktracker
       - KAFKA_BOOTSTRAP_SERVERS=kafka-1:29092,kafka-2:29092,kafka-3:29092
+      - SCHEMA_REGISTRY_URL=http://schema-registry:8081
     restart: always
     networks:
       - linktracker-net
@@ -24,6 +25,8 @@ services:
         condition: service_started
       kafka-3:
         condition: service_started
+      schema-registry:
+        condition: service_started
 
   bot:
     build:
@@ -35,6 +38,7 @@ services:
       - SCRAPPER_HTTP_URL=http://scrapper:8081
       - SCRAPPER_GRPC_URL=scrapper:9091
       - KAFKA_BOOTSTRAP_SERVERS=kafka-1:29092,kafka-2:29092,kafka-3:29092
+      - SCHEMA_REGISTRY_URL=http://schema-registry:8081
     restart: always
     networks:
       - linktracker-net
@@ -46,6 +50,8 @@ services:
       kafka-2:
         condition: service_started
       kafka-3:
+        condition: service_started
+      schema-registry:
         condition: service_started
 
   postgres:
@@ -156,6 +162,21 @@ services:
     environment:
       - KAFKA_CLUSTERS_0_NAME=linktracker-cluster
       - KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS=kafka-1:29092,kafka-2:29092,kafka-3:29092
+    depends_on:
+      - kafka-1
+      - kafka-2
+      - kafka-3
+    networks:
+      - linktracker-net
+  
+  schema-registry:
+    image: confluentinc/cp-schema-registry:7.8.0
+    container_name: schema-registry
+    ports:
+      - "8085:8081"
+    environment:
+      SCHEMA_REGISTRY_HOST_NAME: schema-registry
+      SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS: 'kafka-1:29092,kafka-2:29092,kafka-3:29092'
     depends_on:
       - kafka-1
       - kafka-2

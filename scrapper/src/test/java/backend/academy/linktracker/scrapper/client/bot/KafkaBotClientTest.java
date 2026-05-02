@@ -21,7 +21,8 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@TestPropertySource(properties = "app.bot.client-type=kafka")
+@TestPropertySource(
+        properties = {"app.bot.client-type=kafka", "spring.kafka.properties.schema.registry.url=mock://localhost:8085"})
 public class KafkaBotClientTest extends IntegrationTestBase {
 
     @Autowired
