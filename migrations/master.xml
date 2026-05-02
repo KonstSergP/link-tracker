@@ -11,5 +11,6 @@
     <include file="scripts/02_create_links.sql" relativeToChangelogFile="true"/>
     <include file="scripts/03_create_link_chat.sql" relativeToChangelogFile="true"/>
     <include file="scripts/04_create_tags.sql" relativeToChangelogFile="true"/>
+    <include file="scripts/05_create_outbox.sql" relativeToChangelogFile="true" />
 
 </databaseChangeLog>

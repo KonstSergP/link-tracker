@@ -2,6 +2,7 @@ package backend.academy.linktracker.scrapper.scheduler;
 
 import static java.time.LocalDateTime.now;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
@@ -13,6 +14,7 @@ import backend.academy.linktracker.scrapper.model.UpdateInfo;
 import backend.academy.linktracker.scrapper.properties.SchedulerProperties;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import backend.academy.linktracker.scrapper.service.FetchUpdatesService;
+import backend.academy.linktracker.scrapper.service.UpdateProcessorService;
 import backend.academy.linktracker.scrapper.utils.UrlParser;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -43,6 +45,9 @@ class LinkUpdateSchedulerTest {
     @Mock
     private FetchUpdatesService updatesService;
 
+    @Mock
+    private UpdateProcessorService updateProcessor;
+
     @InjectMocks
     private LinkUpdateScheduler scheduler;
 
@@ -71,17 +76,17 @@ class LinkUpdateSchedulerTest {
         when(linkRepository.findAllOutdatedLinks(5000L, 100)).thenReturn(List.of(ghLink));
         when(urlParser.parseGitHubUrl(ghLink.url())).thenReturn(ghInfo);
         when(updatesService.checkGitHub(ghLink, ghInfo)).thenReturn(expectedUpdate);
-        when(linkRepository.findChatIdsByLinkId(1L)).thenReturn(List.of(123L));
 
         scheduler.updateLinks();
 
-        ArgumentCaptor<LinkUpdateRequest> updateCaptor = ArgumentCaptor.forClass(LinkUpdateRequest.class);
-        verify(botClient, times(1)).sendUpdate(updateCaptor.capture());
-        LinkUpdateRequest sentUpdate = updateCaptor.getValue();
+        ArgumentCaptor<TrackedLink> linkCaptor = ArgumentCaptor.forClass(TrackedLink.class);
+        ArgumentCaptor<UpdateInfo> updateCaptor = ArgumentCaptor.forClass(UpdateInfo.class);
+        verify(updateProcessor, times(1)).processUpdateAndNotify(linkCaptor.capture(), updateCaptor.capture(), any());
+        TrackedLink updatedLink = linkCaptor.getValue();
+        UpdateInfo sentUpdate = updateCaptor.getValue();
 
-        assertThat(sentUpdate.id()).isEqualTo(1L);
+        assertThat(updatedLink.id()).isEqualTo(1L);
         assertThat(sentUpdate.description()).contains("Issue");
-        verify(linkRepository, times(1)).updateTimestamps(eq(ghLink.id()), any(), eq(newTime));
     }
 
     @Test
@@ -95,8 +100,7 @@ class LinkUpdateSchedulerTest {
 
         scheduler.updateLinks();
 
-        verify(botClient, never()).sendUpdate(any());
-        verify(linkRepository, times(1)).updateTimestamps(eq(ghLink.id()), any(), eq(newTime));
+        verify(updateProcessor, times(1)).processNoUpdate(eq(ghLink), any());
     }
 
     @Test
@@ -115,7 +119,6 @@ class LinkUpdateSchedulerTest {
 
         scheduler.updateLinks();
 
-        verify(botClient, times(2)).sendUpdate(any());
-        verify(linkRepository, times(1)).updateTimestamps(eq(goodLink.id()), any(), eq(newTime));
+        verify(updateProcessor, times(1)).processUpdateAndNotify(eq(goodLink), eq(goodUpdate), any());
     }
 }
