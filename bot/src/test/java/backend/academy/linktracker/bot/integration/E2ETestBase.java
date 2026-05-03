@@ -1,13 +1,12 @@
 package backend.academy.linktracker.bot.integration;
 
+import com.redis.testcontainers.RedisContainer;
 import java.io.File;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.time.Duration;
-
-import com.redis.testcontainers.RedisContainer;
 import liquibase.Contexts;
 import liquibase.LabelExpression;
 import liquibase.Liquibase;
@@ -37,7 +36,7 @@ public class E2ETestBase {
             .withNetwork(network)
             .withNetworkAliases("kafka-test")
             .waitingFor(Wait.forListeningPort().withStartupTimeout(Duration.ofSeconds(60)));
-    
+
     public static RedisContainer redis = new RedisContainer("bitnami/valkey:latest")
             .withNetwork(network)
             .withNetworkAliases("valkey")
@@ -71,7 +70,6 @@ public class E2ETestBase {
             .withEnv("KAFKA_BOOTSTRAP_SERVERS", "kafka-test:9092")
             .withEnv("APP_SCRAPPER_API_TYPE", "kafka")
             .withEnv("SPRING_KAFKA_PROPERTIES_SCHEMA_REGISTRY_URL", "mock://test-registry");
-
 
     static {
         postgres.start();

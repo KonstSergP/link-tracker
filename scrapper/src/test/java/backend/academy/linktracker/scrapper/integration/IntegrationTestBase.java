@@ -1,11 +1,10 @@
 package backend.academy.linktracker.scrapper.integration;
 
+import com.redis.testcontainers.RedisContainer;
 import java.io.File;
 import java.sql.Connection;
 import java.time.Duration;
 import javax.sql.DataSource;
-
-import com.redis.testcontainers.RedisContainer;
 import liquibase.Contexts;
 import liquibase.LabelExpression;
 import liquibase.Liquibase;
