@@ -6,6 +6,8 @@ import java.nio.file.Paths;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.time.Duration;
+
+import com.redis.testcontainers.RedisContainer;
 import liquibase.Contexts;
 import liquibase.LabelExpression;
 import liquibase.Liquibase;
@@ -35,6 +37,13 @@ public class E2ETestBase {
             .withNetwork(network)
             .withNetworkAliases("kafka-test")
             .waitingFor(Wait.forListeningPort().withStartupTimeout(Duration.ofSeconds(60)));
+    
+    public static RedisContainer redis = new RedisContainer("bitnami/valkey:latest")
+            .withNetwork(network)
+            .withNetworkAliases("valkey")
+            .withEnv("VALKEY_REPLICATION_MODE", "primary")
+            .withEnv("VALKEY_PASSWORD", "my_password")
+            .waitingFor(Wait.forListeningPort().withStartupTimeout(Duration.ofSeconds(60)));
 
     public static GenericContainer<?> scrapper = new GenericContainer<>(
                     new ImageFromDockerfile().withFileFromPath(".", getModulePath("scrapper")))
@@ -48,7 +57,8 @@ public class E2ETestBase {
             .withEnv("SPRING_DATASOURCE_PASSWORD", "postgres")
             .withEnv("KAFKA_BOOTSTRAP_SERVERS", "kafka-test:9092")
             .withEnv("APP_BOT_CLIENT_TYPE", "kafka")
-            .withEnv("SPRING_KAFKA_PROPERTIES_SCHEMA_REGISTRY_URL", "mock://test-registry");
+            .withEnv("SPRING_KAFKA_PROPERTIES_SCHEMA_REGISTRY_URL", "mock://test-registry")
+            .withEnv("REDIS_HOST", "valkey");
 
     public static GenericContainer<?> bot = new GenericContainer<>(
                     new ImageFromDockerfile().withFileFromPath(".", getModulePath("bot")))
@@ -61,6 +71,7 @@ public class E2ETestBase {
             .withEnv("KAFKA_BOOTSTRAP_SERVERS", "kafka-test:9092")
             .withEnv("APP_SCRAPPER_API_TYPE", "kafka")
             .withEnv("SPRING_KAFKA_PROPERTIES_SCHEMA_REGISTRY_URL", "mock://test-registry");
+
 
     static {
         postgres.start();
@@ -78,6 +89,7 @@ public class E2ETestBase {
         }
 
         kafka.start();
+        redis.start();
         scrapper.start();
         bot.start();
     }

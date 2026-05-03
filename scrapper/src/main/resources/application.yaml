@@ -24,6 +24,11 @@ spring:
             value-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
         properties:
             schema.registry.url: ${SCHEMA_REGISTRY_URL:http://localhost:8085}
+    data:
+        redis:
+            host: ${REDIS_HOST:localhost}
+            port: 6379
+            password: ${REDIS_PASSWORD:my_password}
 
 app:
     stackoverflow:
@@ -47,6 +52,8 @@ app:
         topic: link-updates
         partitions: 3
         replicas: 3
+    cache:
+        ttl-minutes: 10
 
 logging:
     level:
