@@ -24,25 +24,16 @@ public class KafkaConfiguration {
     public CommonErrorHandler errorHandler(
             KafkaTemplate<String, Object> avroTemplate, ProducerFactory<String, Object> producerFactory) {
 
-        // 1. Создаем отдельный шаблон специально для сырых байт (мусора)
         Map<String, Object> bytesProps = new HashMap<>(producerFactory.getConfigurationProperties());
         bytesProps.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, ByteArraySerializer.class);
         KafkaTemplate<String, byte[]> bytesTemplate =
                 new KafkaTemplate<>(new DefaultKafkaProducerFactory<>(bytesProps));
 
-        // 2. Настраиваем умный роутинг: какой шаблон использовать для какого типа сломанных данных
         Map<Class<?>, KafkaTemplate<?, ?>> templates = new LinkedHashMap<>();
-
-        // Если пришел мусор (ошибка десериализации) -> шлем как сырые байты
         templates.put(byte[].class, bytesTemplate);
-
-        // Если пришло нормальное Avro, но оно не прошло валидацию -> шлем через Avro
         templates.put(LinkUpdateEvent.class, avroTemplate);
-
-        // Фоллбэк по умолчанию
         templates.put(Object.class, avroTemplate);
 
-        // 3. Отдаем карту шаблонов в Recoverer
         DeadLetterPublishingRecoverer recoverer = new DeadLetterPublishingRecoverer(templates);
         recoverer.setRetainExceptionHeader(true);
 
