@@ -38,6 +38,7 @@ app:
         url: ${SCRAPPER_HTTP_URL:http://localhost:8081}
         client-type: http
         api-type: kafka
+        timeout-ms: 5000
     kafka:
         topic: link-updates
 
@@ -46,3 +47,26 @@ logging:
         backend.academy.linktracker: DEBUG
     pattern:
         console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} %X - %msg%n"
+
+resilience4j:
+    retry:
+        instances:
+            scrapper-client:
+                maxAttempts: 3
+                waitDuration: 2s
+                retryExceptions:
+                    - org.springframework.web.client.HttpServerErrorException
+                    - java.io.IOException
+                    - java.util.concurrent.TimeoutException
+                ignoreExceptions:
+                    - org.springframework.web.client.HttpClientErrorException
+    
+    circuitbreaker:
+        instances:
+            scrapper-client:
+                slidingWindowType: COUNT_BASED
+                slidingWindowSize: 10
+                minimumNumberOfCalls: 5
+                failureRateThreshold: 50
+                waitDurationInOpenState: 30s
+                permittedNumberOfCallsInHalfOpenState: 3

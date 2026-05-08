@@ -35,13 +35,16 @@ app:
         key: ${STACKOVERFLOW_KEY:}
         access-token: ${STACKOVERFLOW_ACCESS_KEY:}
         url: "https://api.stackexchange.com/2.3"
+        timeout-ms: 5000
     github:
         token: ${GITHUB_TOKEN:}
         url: "https://api.github.com"
+        timeout-ms: 5000
     bot:
         url: ${BOT_HTTP_URL:http://localhost:8080}
         api-type: http
         client-type: kafka
+        timeout-ms: 5000
     scheduler:
         interval: 30000
         batch-size: 100
@@ -60,3 +63,40 @@ logging:
         backend.academy.linktracker: DEBUG
     pattern:
         console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} %X - %msg%n"
+
+resilience4j:
+    retry:
+        configs:
+            default:
+                maxAttempts: 3
+                waitDuration: 2s
+                retryExceptions:
+                    - org.springframework.web.client.HttpServerErrorException
+                    - java.io.IOException
+                    - java.util.concurrent.TimeoutException
+                ignoreExceptions:
+                    - org.springframework.web.client.HttpClientErrorException
+        instances:
+            bot-client:
+                baseConfig: default
+            github-client:
+                baseConfig: default
+            stackoverflow-client:
+                baseConfig: default
+    
+    circuitbreaker:
+        configs:
+            default:
+                slidingWindowType: COUNT_BASED
+                slidingWindowSize: 10
+                minimumNumberOfCalls: 5
+                failureRateThreshold: 50
+                waitDurationInOpenState: 30s
+                permittedNumberOfCallsInHalfOpenState: 3
+        instances:
+            bot-client:
+                baseConfig: default
+            github-client:
+                baseConfig: default
+            stackoverflow-client:
+                baseConfig: default

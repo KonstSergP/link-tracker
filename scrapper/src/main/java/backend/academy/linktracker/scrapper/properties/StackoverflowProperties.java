@@ -24,4 +24,6 @@ public class StackoverflowProperties {
     @NotEmpty
     @URL
     private String url;
+
+    private int timeoutMs = 5000;
 }

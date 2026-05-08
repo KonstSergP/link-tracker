@@ -22,4 +22,6 @@ public class GithubProperties {
     @NotEmpty
     @URL
     private String url;
+
+    private int timeoutMs = 5000;
 }
