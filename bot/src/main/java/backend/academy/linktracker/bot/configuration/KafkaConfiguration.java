@@ -17,7 +17,6 @@ import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
 import org.springframework.kafka.listener.DefaultErrorHandler;
 
 @Configuration
-@ConditionalOnProperty(prefix = "app.scrapper", name = "api-type", havingValue = "kafka")
 public class KafkaConfiguration {
 
     @Bean

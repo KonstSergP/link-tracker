@@ -70,3 +70,10 @@ resilience4j:
                 failureRateThreshold: 50
                 waitDurationInOpenState: 30s
                 permittedNumberOfCallsInHalfOpenState: 3
+    
+    ratelimiter:
+        configs:
+            default:
+                limitForPeriod: 20
+                limitRefreshPeriod: 60s
+                timeoutDuration: 0s

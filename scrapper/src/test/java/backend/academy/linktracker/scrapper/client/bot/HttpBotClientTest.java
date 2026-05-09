@@ -13,6 +13,8 @@ import backend.academy.linktracker.scrapper.exception.InvalidRequestParametersEx
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
 import java.util.List;
+import java.util.Optional;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -33,7 +35,7 @@ class HttpBotClientTest {
         int port = wireMock.getRuntimeInfo().getHttpPort();
         RestClient restClient =
                 RestClient.builder().baseUrl("http://localhost:" + port).build();
-        botClient = new HttpBotClient(restClient);
+        botClient = new HttpBotClient(restClient, Optional.empty());
     }
 
     @Test

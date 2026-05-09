@@ -15,7 +15,6 @@ import tools.jackson.databind.ObjectMapper;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@ConditionalOnProperty(prefix = "app.bot", name = "client-type", havingValue = "kafka")
 public class OutboxWorker {
 
     private final OutboxRepository outboxRepository;

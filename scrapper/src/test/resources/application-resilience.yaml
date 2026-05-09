@@ -1,0 +1,38 @@
+app:
+    stackoverflow:
+        timeout-ms: 500
+    github:
+        timeout-ms: 500
+    bot:
+        timeout-ms: 500
+
+resilience4j:
+    retry:
+        configs:
+            default:
+                maxAttempts: 3
+                waitDuration: 100ms
+                retryExceptions:
+                    - org.springframework.web.client.HttpServerErrorException
+                    - java.io.IOException
+                    - java.util.concurrent.TimeoutException
+                    - org.springframework.web.client.ResourceAccessException
+                ignoreExceptions:
+                    - org.springframework.web.client.HttpClientErrorException
+    circuitbreaker:
+        configs:
+            default:
+                slidingWindowType: COUNT_BASED
+                slidingWindowSize: 3
+                minimumNumberOfCalls: 3
+                failureRateThreshold: 50
+                waitDurationInOpenState: 1s
+                permittedNumberOfCallsInHalfOpenState: 2
+                automaticTransitionFromOpenToHalfOpenEnabled: true
+
+    ratelimiter:
+        configs:
+            default:
+                limitForPeriod: 5
+                limitRefreshPeriod: 60s
+                timeoutDuration: 0s
