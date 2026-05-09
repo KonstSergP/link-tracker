@@ -1,5 +1,7 @@
 package backend.academy.linktracker.bot.client.http;
 
+import static org.springframework.http.HttpStatus.*;
+
 import backend.academy.linktracker.bot.client.ScrapperClient;
 import backend.academy.linktracker.bot.dto.common.ApiErrorResponse;
 import backend.academy.linktracker.bot.dto.link.LinkResponse;
@@ -10,17 +12,14 @@ import backend.academy.linktracker.bot.mapper.LinkMapper;
 import backend.academy.linktracker.bot.model.Link;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import io.github.resilience4j.retry.annotation.Retry;
+import java.util.List;
+import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
-
-import java.util.List;
-import java.util.function.Supplier;
-
-import static org.springframework.http.HttpStatus.*;
 
 @Component
 @RequiredArgsConstructor

@@ -27,7 +27,7 @@ public class ScrapperProperties {
 
     @NotNull
     private ClientType clientType = ClientType.HTTP;
-    
+
     private int timeoutMs = 5000;
 
     public enum ClientType {
