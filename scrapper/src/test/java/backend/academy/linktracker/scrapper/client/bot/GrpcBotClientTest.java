@@ -46,7 +46,7 @@ public class GrpcBotClientTest {
 
     @Test
     void sendUpdate_shouldSendValidGrpcRequest() {
-        LinkUpdateRequest dto = new LinkUpdateRequest(1L, "https://example.com", "New update", List.of(123L, 456L));
+        LinkUpdateRequest dto = new LinkUpdateRequest(1L, "https://example.com", "New update", null, List.of(123L, 456L));
 
         client.sendUpdate(dto);
 
@@ -60,7 +60,7 @@ public class GrpcBotClientTest {
 
     @Test
     void sendUpdate_whenGrpcReturnsInvalidArgument_shouldThrowInvalidRequestParametersException() {
-        LinkUpdateRequest dto = new LinkUpdateRequest(1L, "https://example.com", "New update", List.of(123L));
+        LinkUpdateRequest dto = new LinkUpdateRequest(1L, "https://example.com", "New update", null, List.of(123L));
         StatusRuntimeException grpcException = new StatusRuntimeException(Status.INVALID_ARGUMENT);
         when(botStub.sendUpdate(any(backend.academy.linktracker.grpc.LinkUpdate.class)))
                 .thenThrow(grpcException);

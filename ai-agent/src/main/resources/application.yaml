@@ -1,6 +1,41 @@
 server:
-  port: 8082
+    port: 8082
 
 spring:
-  application:
-    name: ai-agent
+    application:
+        name: ai-agent
+    kafka:
+        bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9091,localhost:9092,localhost:9093}
+        producer:
+            key-serializer: org.apache.kafka.common.serialization.StringSerializer
+            value-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
+        consumer:
+            group-id: ai-agent-group
+            key-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+            value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+            properties:
+                spring.deserializer.key.delegate.class: org.apache.kafka.common.serialization.StringDeserializer
+                spring.deserializer.value.delegate.class: io.confluent.kafka.serializers.KafkaAvroDeserializer
+                specific.avro.reader: true
+        properties:
+            schema.registry.url: ${SCHEMA_REGISTRY_URL:http://localhost:8085}
+
+ai-agent:
+    kafka:
+        topic-in: link.raw-updates
+        topic-out: link.processed-updates
+    filtering:
+        stop-words:
+            - spam
+            - ads
+            - promo
+        excluded-authors:
+            - bot-user
+        min-length: 20
+    summarization:
+        threshold: 500
+        type: stub
+
+logging:
+    level:
+        backend.academy.linktracker: DEBUG

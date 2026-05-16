@@ -6,7 +6,6 @@ public class TestAiAgentApplication {
 
     static void main(String[] args) {
         SpringApplication.from(AiAgentApplication::main)
-                .with(TestcontainersConfiguration.class)
                 .run(args);
     }
 }

@@ -1,6 +1,6 @@
 package backend.academy.linktracker.scrapper.scheduler;
 
-import backend.academy.linktracker.LinkUpdateEvent;
+import backend.academy.linktracker.RawUpdateEvent;
 import backend.academy.linktracker.scrapper.dto.link.LinkUpdateRequest;
 import backend.academy.linktracker.scrapper.repository.OutboxRepository;
 import lombok.RequiredArgsConstructor;
@@ -17,7 +17,7 @@ import tools.jackson.databind.ObjectMapper;
 public class OutboxWorker {
 
     private final OutboxRepository outboxRepository;
-    private final KafkaTemplate<String, LinkUpdateEvent> kafkaTemplate;
+    private final KafkaTemplate<String, RawUpdateEvent> kafkaTemplate;
     private final ObjectMapper objectMapper;
 
     @Value("${app.kafka.topic}")
@@ -31,11 +31,12 @@ public class OutboxWorker {
             try {
                 LinkUpdateRequest req = objectMapper.readValue(msg.payload(), LinkUpdateRequest.class);
 
-                LinkUpdateEvent event = LinkUpdateEvent.newBuilder()
+                RawUpdateEvent event = RawUpdateEvent.newBuilder()
                         .setId(req.id())
                         .setUrl(req.url())
                         .setDescription(req.description())
                         .setTgChatIds(req.tgChatIds())
+                        .setAuthor(req.author())
                         .build();
 
                 kafkaTemplate

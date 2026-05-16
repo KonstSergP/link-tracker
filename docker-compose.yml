@@ -30,6 +30,27 @@ services:
             valkey-1:
                 condition: service_started
     
+    ai-agent:
+        build:
+            context: ./ai-agent
+        ports:
+            - "8082:8082"
+        environment:
+            - KAFKA_BOOTSTRAP_SERVERS=kafka-1:29092,kafka-2:29092,kafka-3:29092
+            - SCHEMA_REGISTRY_URL=http://schema-registry:8081
+        restart: always
+        networks:
+            - linktracker-net
+        depends_on:
+            kafka-1:
+                condition: service_started
+            kafka-2:
+                condition: service_started
+            kafka-3:
+                condition: service_started
+            schema-registry:
+                condition: service_started
+    
     bot:
         build:
             context: ./bot
@@ -160,7 +181,7 @@ services:
         image: provectuslabs/kafka-ui:latest
         container_name: kafka-ui
         ports:
-            - "8082:8080"
+            - "8083:8080"
         environment:
             - KAFKA_CLUSTERS_0_NAME=linktracker-cluster
             - KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS=kafka-1:29092,kafka-2:29092,kafka-3:29092

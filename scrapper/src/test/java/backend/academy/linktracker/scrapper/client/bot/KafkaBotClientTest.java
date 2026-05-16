@@ -51,7 +51,7 @@ public class KafkaBotClientTest extends IntegrationTestBase {
 
     @Test
     void shouldSendMessageToKafkaTopic() {
-        LinkUpdateRequest update = new LinkUpdateRequest(1L, "https://github.com", "Новый коммит", List.of(123L));
+        LinkUpdateRequest update = new LinkUpdateRequest(1L, "https://github.com", "Новый коммит", null, List.of(123L));
 
         kafkaBotClient.sendUpdate(update);
 

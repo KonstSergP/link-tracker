@@ -48,7 +48,7 @@ class HttpUpdatesControllerTest {
     @Test
     void updates_shouldSendMessagesToAllChats() throws Exception {
         LinkUpdateRequest update =
-                new LinkUpdateRequest(1, "http://example.com", "Test description", List.of(1L, 2L, 3L));
+                new LinkUpdateRequest(1, "http://example.com", "Test description", null, List.of(1L, 2L, 3L));
 
         mockMvc.perform(post("/updates").contentType(APPLICATION_JSON).content(objectMapper.writeValueAsString(update)))
                 .andExpect(status().isOk());

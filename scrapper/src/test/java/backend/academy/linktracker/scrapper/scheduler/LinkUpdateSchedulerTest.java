@@ -69,7 +69,7 @@ class LinkUpdateSchedulerTest {
     void shouldUpdateLinkWhenNewUpdateArrives() {
         TrackedLink ghLink = new TrackedLink(1L, "https://github.com/user/repo", oldTime, oldTime);
         GitHubRepoInfo ghInfo = new GitHubRepoInfo("user", "repo");
-        UpdateInfo expectedUpdate = new UpdateInfo(newTime, "Новый Issue!");
+        UpdateInfo expectedUpdate = new UpdateInfo(newTime, "Новый Issue!", null);
 
         when(linkRepository.findAllOutdatedLinks(5000L, 100)).thenReturn(List.of(ghLink));
         when(urlParser.parseGitHubUrl(ghLink.url())).thenReturn(ghInfo);
@@ -106,7 +106,7 @@ class LinkUpdateSchedulerTest {
         TrackedLink badLink = new TrackedLink(1L, "bad-url", oldTime, oldTime);
         TrackedLink goodLink = new TrackedLink(2L, "https://github.com/user/repo", oldTime, oldTime);
         GitHubRepoInfo ghInfo = new GitHubRepoInfo("user", "repo");
-        UpdateInfo goodUpdate = new UpdateInfo(newTime, "Good update");
+        UpdateInfo goodUpdate = new UpdateInfo(newTime, "Good update", null);
 
         when(linkRepository.findAllOutdatedLinks(anyLong(), anyInt())).thenReturn(List.of(badLink, goodLink));
         when(urlParser.parseGitHubUrl("bad-url")).thenThrow(new RuntimeException("Bad URL"));

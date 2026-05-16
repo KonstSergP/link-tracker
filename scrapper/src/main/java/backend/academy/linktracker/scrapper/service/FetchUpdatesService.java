@@ -62,7 +62,7 @@ public class FetchUpdatesService {
             String formattedMessage =
                     formatGitHubMessage(title, latestEvent.createdAt(), author, latestEvent.type(), bodyPreview);
 
-            return new UpdateInfo(latestEvent.createdAt(), formattedMessage);
+            return new UpdateInfo(latestEvent.createdAt(), formattedMessage, author);
         }
         return null;
     }
@@ -109,11 +109,12 @@ public class FetchUpdatesService {
                     latestUpdate.getType(),
                     latestUpdate.body());
 
-            return new UpdateInfo(question.lastActivityDate().atZone(UTC).toLocalDateTime(), formattedMessage);
+            return new UpdateInfo(question.lastActivityDate().atZone(UTC).toLocalDateTime(), formattedMessage, author);
         }
         return new UpdateInfo(
                 question.lastActivityDate().atZone(UTC).toLocalDateTime(),
-                "Вопрос '" + question.title() + "' был отредактирован.");
+                "Вопрос '" + question.title() + "' был отредактирован.",
+                null);
     }
 
     private String formatStackOverflowMessage(

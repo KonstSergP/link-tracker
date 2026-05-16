@@ -28,7 +28,7 @@ public class FallbackTest extends IntegrationTestBase {
 
     @Test
     void shouldFallbackToKafkaWhenHttpFails() {
-        LinkUpdateRequest update = new LinkUpdateRequest(1L, "http://url", "desc", List.of(1L));
+        LinkUpdateRequest update = new LinkUpdateRequest(1L, "http://url", "desc", null, List.of(1L));
 
         httpBotClient.sendUpdate(update);
 

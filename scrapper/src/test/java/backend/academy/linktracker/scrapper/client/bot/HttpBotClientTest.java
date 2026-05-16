@@ -39,7 +39,7 @@ class HttpBotClientTest {
 
     @Test
     void sendUpdate_success() throws Exception {
-        LinkUpdateRequest update = new LinkUpdateRequest(123L, "https://example.com", "description", List.of(1L, 2L));
+        LinkUpdateRequest update = new LinkUpdateRequest(123L, "https://example.com", "description", null, List.of(1L, 2L));
         String expectedBody = objectMapper.writeValueAsString(update);
 
         wireMock.stubFor(post(urlEqualTo("/updates"))
@@ -53,7 +53,7 @@ class HttpBotClientTest {
 
     @Test
     void sendUpdate_whenErrorStatus_throws() {
-        LinkUpdateRequest update = new LinkUpdateRequest(123L, "https://example.com", "description", List.of(1L));
+        LinkUpdateRequest update = new LinkUpdateRequest(123L, "https://example.com", "description", null, List.of(1L));
 
         wireMock.stubFor(post(urlEqualTo("/updates")).willReturn(aResponse().withStatus(400)));
 
@@ -64,7 +64,7 @@ class HttpBotClientTest {
 
     @Test
     void sendUpdate_whenServerError_throws() {
-        LinkUpdateRequest update = new LinkUpdateRequest(123L, "https://example.com", "description", List.of(1L));
+        LinkUpdateRequest update = new LinkUpdateRequest(123L, "https://example.com", "description", null, List.of(1L));
 
         wireMock.stubFor(post(urlEqualTo("/updates")).willReturn(aResponse().withStatus(500)));
 

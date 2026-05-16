@@ -40,7 +40,7 @@ app:
         api-type: kafka
         timeout-ms: 5000
     kafka:
-        topic: link-updates
+        topic: link.processed-updates
 
 logging:
     level:

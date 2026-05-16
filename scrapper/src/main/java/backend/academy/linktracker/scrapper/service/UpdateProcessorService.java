@@ -24,7 +24,8 @@ public class UpdateProcessorService {
 
         List<Long> chatIds = linkRepository.findChatIdsByLinkId(link.id());
         if (!chatIds.isEmpty()) {
-            LinkUpdateRequest request = new LinkUpdateRequest(link.id(), link.url(), updateInfo.description(), chatIds);
+            LinkUpdateRequest request = new LinkUpdateRequest(
+                    link.id(), link.url(), updateInfo.description(), updateInfo.author(), chatIds);
             botClient.sendUpdate(request);
         }
     }
