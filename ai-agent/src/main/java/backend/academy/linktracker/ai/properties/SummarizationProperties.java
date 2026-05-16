@@ -13,6 +13,9 @@ import org.springframework.validation.annotation.Validated;
 public class SummarizationProperties {
     private int threshold = 500;
 
+    private String apiUrl = "https://api-inference.huggingface.co/models/facebook/bart-large-cnn";
+    private String apiToken;
+
     @NotNull
     private SummarizationType type = SummarizationType.STUB;
 
