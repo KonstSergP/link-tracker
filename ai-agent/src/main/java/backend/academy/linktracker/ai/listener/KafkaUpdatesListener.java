@@ -1,14 +1,14 @@
 package backend.academy.linktracker.ai.listener;
 
-import backend.academy.linktracker.ProcessedUpdateEvent;
 import backend.academy.linktracker.RawUpdateEvent;
-import backend.academy.linktracker.ai.properties.KafkaProperties;
+import backend.academy.linktracker.ai.model.Priority;
 import backend.academy.linktracker.ai.service.FilterService;
+import backend.academy.linktracker.ai.service.GroupingService;
+import backend.academy.linktracker.ai.service.PrioritizationService;
 import backend.academy.linktracker.ai.service.SummarizationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
-import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
 
 @Slf4j
@@ -18,9 +18,8 @@ public class KafkaUpdatesListener {
 
     private final FilterService filterService;
     private final SummarizationService summarizationService;
-    private final KafkaProperties kafkaProperties;
-
-    private final KafkaTemplate<String, Object> kafkaTemplate;
+    private final PrioritizationService prioritizationService;
+    private final GroupingService groupingService;
 
     @KafkaListener(topics = "${ai-agent.kafka.topic-in}")
     public void listen(RawUpdateEvent update) {
@@ -31,32 +30,11 @@ public class KafkaUpdatesListener {
             return;
         }
 
-        String summarizedDescription =
-                summarizationService.summarize(update.getDescription().toString());
+        String rawDescription = update.getDescription().toString();
+        Priority priority = prioritizationService.determinePriority(rawDescription);
+        String summarizedDescription = summarizationService.summarize(rawDescription);
 
-        ProcessedUpdateEvent processedUpdate = ProcessedUpdateEvent.newBuilder()
-                .setId(update.getId())
-                .setUrl(update.getUrl())
-                .setDescription(summarizedDescription)
-                .setTgChatIds(update.getTgChatIds())
-                .setPriority("HIGH")
-                .build();
-
-        kafkaTemplate
-                .send(kafkaProperties.getTopicOut(), String.valueOf(processedUpdate.getId()), processedUpdate)
-                .whenComplete((result, ex) -> {
-                    if (ex == null) {
-                        log.info(
-                                "Сообщение ID={} успешно отправлено в топик {}",
-                                processedUpdate.getId(),
-                                kafkaProperties.getTopicOut());
-                    } else {
-                        log.error(
-                                "Ошибка при отправке сообщения ID={} в топик {}",
-                                processedUpdate.getId(),
-                                kafkaProperties.getTopicOut(),
-                                ex);
-                    }
-                });
+        groupingService.addUpdate(
+                update.getId(), update.getUrl().toString(), summarizedDescription, priority, update.getTgChatIds());
     }
 }

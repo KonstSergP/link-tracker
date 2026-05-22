@@ -7,6 +7,7 @@ import org.apache.kafka.clients.admin.NewTopic;
 import org.apache.kafka.clients.consumer.Consumer;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
+import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.common.serialization.ByteArrayDeserializer;
 import org.apache.kafka.common.serialization.ByteArraySerializer;
@@ -38,7 +39,11 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest
+@SpringBootTest(properties = {
+        "ai-agent.grouping.window-ms=1000",
+        "ai-agent.filtering.min-length=20",
+        "ai-agent.prioritization.high-keywords=critical,urgent"
+})
 @Testcontainers
 @ActiveProfiles("test")
 class AiAgentIntegrationTest {
@@ -68,9 +73,9 @@ class AiAgentIntegrationTest {
         @Bean
         public NewTopic rawUpdatesDltTopic(@Value("${ai-agent.kafka.topic-in}") String topicName) {
             return TopicBuilder.name(topicName + "-dlt")
-                    .partitions(1)
-                    .replicas(1)
-                    .build();
+                               .partitions(1)
+                               .replicas(1)
+                               .build();
         }
 
         @Bean
@@ -83,7 +88,6 @@ class AiAgentIntegrationTest {
     private KafkaTemplate<String, Object> kafkaTemplate;
 
     @Test
-    @DisplayName("TC-1.1: Успешная обработка валидного сообщения")
     void shouldProcessValidMessage() throws Exception {
         Map<String, Object> processedProps =
                 KafkaTestUtils.consumerProps(kafka.getBootstrapServers(), "test-processed-group", false);
@@ -98,12 +102,12 @@ class AiAgentIntegrationTest {
         processedConsumer.subscribe(List.of(topicOut));
 
         RawUpdateEvent rawUpdate = RawUpdateEvent.newBuilder()
-                .setId(100L)
-                .setUrl("https://github.com/test/repo")
-                .setDescription("Это валидное сообщение от хорошего автора, которое должно пройти фильтры.")
-                .setAuthor("valid-user")
-                .setTgChatIds(List.of(1L))
-                .build();
+                                                 .setId(100L)
+                                                 .setUrl("https://github.com/test/repo")
+                                                 .setDescription("Это critical сообщение от хорошего автора, которое должно получить HIGH приоритет.")
+                                                 .setAuthor("valid-user")
+                                                 .setTgChatIds(List.of(1L))
+                                                 .build();
 
         kafkaTemplate
                 .send(topicIn, String.valueOf(rawUpdate.getId()), rawUpdate)
@@ -116,7 +120,41 @@ class AiAgentIntegrationTest {
 
         assertThat(processed.getId()).isEqualTo(100L);
         assertThat(processed.getPriority().toString()).isEqualTo("HIGH");
-        assertThat(processed.getDescription().toString()).isNotBlank();
+        assertThat(processed.getDescription().toString()).contains("critical");
+
+        processedConsumer.close();
+    }
+
+    @Test
+    void shouldNotPublishFilteredMessage() throws Exception {
+        Map<String, Object> processedProps =
+                KafkaTestUtils.consumerProps(kafka.getBootstrapServers(), "test-filtered-group", false);
+        processedProps.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
+        processedProps.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, KafkaAvroDeserializer.class);
+        processedProps.put("schema.registry.url", "mock://test-registry");
+        processedProps.put("specific.avro.reader", "true");
+        processedProps.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
+
+        Consumer<String, ProcessedUpdateEvent> processedConsumer =
+                new DefaultKafkaConsumerFactory<String, ProcessedUpdateEvent>(processedProps).createConsumer();
+        processedConsumer.subscribe(List.of(topicOut));
+
+        RawUpdateEvent rawUpdate = RawUpdateEvent.newBuilder()
+                                                 .setId(101L)
+                                                 .setUrl("https://github.com/test/repo")
+                                                 .setDescription("Too short")
+                                                 .setAuthor("valid-user")
+                                                 .setTgChatIds(List.of(1L))
+                                                 .build();
+
+        kafkaTemplate
+                .send(topicIn, String.valueOf(rawUpdate.getId()), rawUpdate)
+                .get();
+
+        ConsumerRecords<String, ProcessedUpdateEvent> records =
+                KafkaTestUtils.getRecords(processedConsumer, Duration.ofSeconds(3));
+
+        assertThat(records.isEmpty()).isTrue();
 
         processedConsumer.close();
     }
