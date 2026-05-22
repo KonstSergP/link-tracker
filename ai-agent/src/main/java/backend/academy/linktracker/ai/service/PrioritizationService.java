@@ -1,12 +1,12 @@
 package backend.academy.linktracker.ai.service;
 
+import static backend.academy.linktracker.ai.model.Priority.*;
+
 import backend.academy.linktracker.ai.model.Priority;
 import backend.academy.linktracker.ai.properties.PrioritizationProperties;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-
-import static backend.academy.linktracker.ai.model.Priority.*;
 
 @Slf4j
 @Service

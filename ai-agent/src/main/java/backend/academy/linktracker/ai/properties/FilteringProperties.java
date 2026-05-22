@@ -1,9 +1,9 @@
 package backend.academy.linktracker.ai.properties;
 
+import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import java.util.List;
 
 @Getter
 @Setter

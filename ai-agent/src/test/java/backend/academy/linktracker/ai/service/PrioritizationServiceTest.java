@@ -1,14 +1,13 @@
 package backend.academy.linktracker.ai.service;
 
-import backend.academy.linktracker.ai.model.Priority;
-import backend.academy.linktracker.ai.properties.PrioritizationProperties;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
-import java.util.List;
-
 import static backend.academy.linktracker.ai.model.Priority.*;
 import static org.assertj.core.api.Assertions.assertThat;
+
+import backend.academy.linktracker.ai.model.Priority;
+import backend.academy.linktracker.ai.properties.PrioritizationProperties;
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 class PrioritizationServiceTest {
 

@@ -2,6 +2,7 @@ package backend.academy.linktracker.ai.service;
 
 import backend.academy.linktracker.ai.properties.SummarizationProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -10,8 +11,6 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
-
-import java.util.List;
 
 @Slf4j
 @Service
@@ -65,5 +64,6 @@ public class AiSummarizationService implements SummarizationService {
 
     private record HuggingFaceRequest(String inputs) {}
 
-    private record HuggingFaceResponse(@JsonProperty("summary_text") String summaryText) {}
+    private record HuggingFaceResponse(
+            @JsonProperty("summary_text") String summaryText) {}
 }

@@ -1,20 +1,19 @@
 package backend.academy.linktracker.ai.service;
 
+import static backend.academy.linktracker.ai.model.Priority.LOW;
+
 import backend.academy.linktracker.ProcessedUpdateEvent;
 import backend.academy.linktracker.ai.model.Priority;
 import backend.academy.linktracker.ai.properties.KafkaProperties;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-
-import static backend.academy.linktracker.ai.model.Priority.LOW;
 
 @Slf4j
 @Service

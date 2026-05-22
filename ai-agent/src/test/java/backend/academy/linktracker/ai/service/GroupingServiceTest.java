@@ -1,7 +1,13 @@
 package backend.academy.linktracker.ai.service;
 
+import static backend.academy.linktracker.ai.model.Priority.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.*;
+
 import backend.academy.linktracker.ProcessedUpdateEvent;
 import backend.academy.linktracker.ai.properties.KafkaProperties;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -10,13 +16,6 @@ import org.mockito.Captor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.kafka.core.KafkaTemplate;
-
-import java.util.List;
-import java.util.concurrent.CompletableFuture;
-
-import static backend.academy.linktracker.ai.model.Priority.*;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class GroupingServiceTest {

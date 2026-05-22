@@ -1,8 +1,14 @@
 package backend.academy.linktracker.ai;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import backend.academy.linktracker.ProcessedUpdateEvent;
 import backend.academy.linktracker.RawUpdateEvent;
 import io.confluent.kafka.serializers.KafkaAvroDeserializer;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.List;
+import java.util.Map;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.apache.kafka.clients.consumer.Consumer;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
@@ -13,7 +19,6 @@ import org.apache.kafka.common.serialization.ByteArrayDeserializer;
 import org.apache.kafka.common.serialization.ByteArraySerializer;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.apache.kafka.common.serialization.StringSerializer;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -32,18 +37,12 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.kafka.ConfluentKafkaContainer;
 
-import java.nio.charset.StandardCharsets;
-import java.time.Duration;
-import java.util.List;
-import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
-
-@SpringBootTest(properties = {
-        "ai-agent.grouping.window-ms=1000",
-        "ai-agent.filtering.min-length=20",
-        "ai-agent.prioritization.high-keywords=critical,urgent"
-})
+@SpringBootTest(
+        properties = {
+            "ai-agent.grouping.window-ms=1000",
+            "ai-agent.filtering.min-length=20",
+            "ai-agent.prioritization.high-keywords=critical,urgent"
+        })
 @Testcontainers
 @ActiveProfiles("test")
 class AiAgentIntegrationTest {
@@ -73,9 +72,9 @@ class AiAgentIntegrationTest {
         @Bean
         public NewTopic rawUpdatesDltTopic(@Value("${ai-agent.kafka.topic-in}") String topicName) {
             return TopicBuilder.name(topicName + "-dlt")
-                               .partitions(1)
-                               .replicas(1)
-                               .build();
+                    .partitions(1)
+                    .replicas(1)
+                    .build();
         }
 
         @Bean
@@ -102,12 +101,12 @@ class AiAgentIntegrationTest {
         processedConsumer.subscribe(List.of(topicOut));
 
         RawUpdateEvent rawUpdate = RawUpdateEvent.newBuilder()
-                                                 .setId(100L)
-                                                 .setUrl("https://github.com/test/repo")
-                                                 .setDescription("Это critical сообщение от хорошего автора, которое должно получить HIGH приоритет.")
-                                                 .setAuthor("valid-user")
-                                                 .setTgChatIds(List.of(1L))
-                                                 .build();
+                .setId(100L)
+                .setUrl("https://github.com/test/repo")
+                .setDescription("Это critical сообщение от хорошего автора, которое должно получить HIGH приоритет.")
+                .setAuthor("valid-user")
+                .setTgChatIds(List.of(1L))
+                .build();
 
         kafkaTemplate
                 .send(topicIn, String.valueOf(rawUpdate.getId()), rawUpdate)
@@ -140,12 +139,12 @@ class AiAgentIntegrationTest {
         processedConsumer.subscribe(List.of(topicOut));
 
         RawUpdateEvent rawUpdate = RawUpdateEvent.newBuilder()
-                                                 .setId(101L)
-                                                 .setUrl("https://github.com/test/repo")
-                                                 .setDescription("Too short")
-                                                 .setAuthor("valid-user")
-                                                 .setTgChatIds(List.of(1L))
-                                                 .build();
+                .setId(101L)
+                .setUrl("https://github.com/test/repo")
+                .setDescription("Too short")
+                .setAuthor("valid-user")
+                .setTgChatIds(List.of(1L))
+                .build();
 
         kafkaTemplate
                 .send(topicIn, String.valueOf(rawUpdate.getId()), rawUpdate)

@@ -1,13 +1,12 @@
 package backend.academy.linktracker.ai.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import backend.academy.linktracker.RawUpdateEvent;
 import backend.academy.linktracker.ai.properties.FilteringProperties;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 class FilterServiceTest {
 
